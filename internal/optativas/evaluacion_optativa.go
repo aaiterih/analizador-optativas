@@ -22,12 +22,12 @@ type EvaluacionOptativa struct {
 	condiciones map[TipoEvaluacion]CondicionMinima
 }
 
-func NuevaEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) (EvaluacionOptativa, error) {
+func NewEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) (EvaluacionOptativa, error) {
 	if err := errors.Join(validarPorcentajes(porcentajes), validarCondiciones(condiciones)); err != nil {
 		return EvaluacionOptativa{}, err
 	}
 
-	return EvaluacionOptativa{porcentajes: porcentajes, condiciones: condiciones}, nil
+	return EvaluacionOptativa{porcentajes: maps.Clone(porcentajes), condiciones: maps.Clone(condiciones)}, nil
 }
 
 func validarPorcentajes(porcentajes map[TipoEvaluacion]float64) error {

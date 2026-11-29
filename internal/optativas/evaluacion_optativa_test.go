@@ -20,7 +20,7 @@ func TestSuperaUmbralContinua(t *testing.T) {
 	}
 }
 
-func TestNuevaEvaluacionOptativaPorcentajes(t *testing.T) {
+func TestNewEvaluacionOptativaPorcentajes(t *testing.T) {
 	casos := map[string]struct {
 		porcentajes map[TipoEvaluacion]float64
 		esperado    error
@@ -35,7 +35,7 @@ func TestNuevaEvaluacionOptativaPorcentajes(t *testing.T) {
 
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
-			_, err := NuevaEvaluacionOptativa(caso.porcentajes, nil)
+			_, err := NewEvaluacionOptativa(caso.porcentajes, nil)
 
 			if !errors.Is(err, caso.esperado) {
 				t.Errorf("se esperaba %v, se obtuvo %v", caso.esperado, err)
@@ -94,5 +94,19 @@ func TestExigeNotaMinima(t *testing.T) {
 				t.Errorf("exigeNotaMinima() = %v, se esperaba %v", obtenido, caso.esperado)
 			}
 		})
+	}
+}
+
+func TestNewEvaluacionOptativaNoDependeDeLosMapasOriginales(t *testing.T) {
+	porcentajes := map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}
+	evaluacion, err := NewEvaluacionOptativa(porcentajes, nil)
+	if err != nil {
+		t.Fatalf("no se esperaba un error: %v", err)
+	}
+
+	porcentajes[Practicas] = 0
+
+	if obtenido := evaluacion.porcentajeContinua(); obtenido != 60 {
+		t.Errorf("porcentajeContinua() = %v tras cambiar el mapa original, se esperaba 60", obtenido)
 	}
 }
