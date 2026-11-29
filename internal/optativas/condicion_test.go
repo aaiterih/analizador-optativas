@@ -9,7 +9,7 @@ func nota(valor float64) *float64 {
 	return &valor
 }
 
-func TestNuevaEvaluacionOptativaCondiciones(t *testing.T) {
+func TestNewEvaluacionOptativaCondiciones(t *testing.T) {
 	casos := map[string]struct {
 		condicion CondicionMinima
 		esperado  error
@@ -25,11 +25,22 @@ func TestNuevaEvaluacionOptativaCondiciones(t *testing.T) {
 		t.Run(nombre, func(t *testing.T) {
 			condiciones := map[TipoEvaluacion]CondicionMinima{Teoria: caso.condicion}
 
-			_, err := NuevaEvaluacionOptativa(map[TipoEvaluacion]float64{Teoria: 100}, condiciones)
+			_, err := NewEvaluacionOptativa(map[TipoEvaluacion]float64{Teoria: 100}, condiciones)
 
 			if !errors.Is(err, caso.esperado) {
 				t.Errorf("se esperaba %v, se obtuvo %v", caso.esperado, err)
 			}
 		})
+	}
+}
+
+func TestNuevaEvaluacionOptativaCondicionSobreParteInexistente(t *testing.T) {
+	porcentajes := map[TipoEvaluacion]float64{Teoria: 100}
+	condiciones := map[TipoEvaluacion]CondicionMinima{Practicas: {tipo: AprobarParte}}
+
+	_, err := NewEvaluacionOptativa(porcentajes, condiciones)
+
+	if !errors.Is(err, ErrCondicionSobreParteInexistente) {
+		t.Errorf("se esperaba ErrCondicionSobreParteInexistente, se obtuvo %v", err)
 	}
 }
