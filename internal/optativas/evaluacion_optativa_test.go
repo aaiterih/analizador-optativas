@@ -75,7 +75,7 @@ func TestPorcentajeContinuaNoModificaLaEvaluacion(t *testing.T) {
 	}
 }
 
-func TestExigeNotaMinima(t *testing.T) {
+func TestTieneCondicionMinima(t *testing.T) {
 	casos := map[string]struct {
 		condiciones map[TipoEvaluacion]CondicionMinima
 		esperado    bool
@@ -90,8 +90,8 @@ func TestExigeNotaMinima(t *testing.T) {
 		t.Run(nombre, func(t *testing.T) {
 			evaluacion := EvaluacionOptativa{condiciones: caso.condiciones}
 
-			if obtenido := evaluacion.exigeNotaMinima(); obtenido != caso.esperado {
-				t.Errorf("exigeNotaMinima() = %v, se esperaba %v", obtenido, caso.esperado)
+			if obtenido := evaluacion.tieneCondicionMinima(); obtenido != caso.esperado {
+				t.Errorf("tieneCondicionMinima() = %v, se esperaba %v", obtenido, caso.esperado)
 			}
 		})
 	}

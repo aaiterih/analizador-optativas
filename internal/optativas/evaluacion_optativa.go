@@ -80,6 +80,6 @@ func (e EvaluacionOptativa) porcentajeContinua() float64 {
 	return suma(slices.Collect(maps.Values(continua)))
 }
 
-func (e EvaluacionOptativa) exigeNotaMinima() bool {
+func (e EvaluacionOptativa) tieneCondicionMinima() bool {
 	return len(e.condiciones) > 0
 }
