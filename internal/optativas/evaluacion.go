@@ -1,5 +1,7 @@
 package optativas
 
+import "slices"
+
 type TipoEvaluacion string
 
 const (
@@ -10,13 +12,6 @@ const (
 	Participacion TipoEvaluacion = "participacion"
 )
 
-var tiposEvaluacionContinua = map[TipoEvaluacion]bool{
-	Practicas:     true,
-	Trabajos:      true,
-	Entregables:   true,
-	Participacion: true,
-}
-
 func (t TipoEvaluacion) esContinua() bool {
-	return tiposEvaluacionContinua[t]
+	return slices.Contains([]TipoEvaluacion{Practicas, Trabajos, Entregables, Participacion}, t)
 }
