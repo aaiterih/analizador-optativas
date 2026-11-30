@@ -24,6 +24,18 @@ type CondicionMinima struct {
 	notaMinima *float64
 }
 
+func NewCondicionNotaMinima(nota float64) (CondicionMinima, error) {
+	if !notaEnRango(&nota) {
+		return CondicionMinima{}, ErrNotaMinimaInvalida
+	}
+
+	return CondicionMinima{tipo: NotaMinima, notaMinima: &nota}, nil
+}
+
+func NewCondicionAprobarParte() CondicionMinima {
+	return CondicionMinima{tipo: AprobarParte}
+}
+
 func validarCondiciones(condiciones map[TipoEvaluacion]CondicionMinima) error {
 	valores := slices.Collect(maps.Values(condiciones))
 
