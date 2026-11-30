@@ -72,12 +72,13 @@ func superaUmbralContinua(porcentajeContinua float64) bool {
 }
 
 func (e EvaluacionOptativa) porcentajeContinua() float64 {
-	continua := maps.Clone(e.porcentajes)
-	maps.DeleteFunc(continua, func(tipo TipoEvaluacion, _ float64) bool {
-		return !tipo.esContinua()
-	})
-
-	return suma(slices.Collect(maps.Values(continua)))
+	suma := 0.0
+	for tipo, porcentaje := range e.porcentajes {
+		if tipo.esContinua() {
+			suma += porcentaje
+		}
+	}
+	return suma
 }
 
 func (e EvaluacionOptativa) tieneCondicionMinima() bool {
