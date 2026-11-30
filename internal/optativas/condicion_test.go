@@ -16,6 +16,7 @@ func TestNewEvaluacionOptativaCondiciones(t *testing.T) {
 	}{
 		"nota mínima de 5":           {CondicionMinima{tipo: NotaMinima, notaMinima: nota(5)}, nil},
 		"aprobar una parte sin nota": {CondicionMinima{tipo: AprobarParte}, nil},
+		"aprobar una parte con nota": {CondicionMinima{tipo: AprobarParte, notaMinima: nota(5)}, ErrAprobarParteConNota},
 		"nota mínima sin nota":       {CondicionMinima{tipo: NotaMinima}, ErrNotaMinimaInvalida},
 		"nota mínima de 12":          {CondicionMinima{tipo: NotaMinima, notaMinima: nota(12)}, ErrNotaMinimaInvalida},
 		"nota mínima negativa":       {CondicionMinima{tipo: NotaMinima, notaMinima: nota(-1)}, ErrNotaMinimaInvalida},
@@ -34,7 +35,7 @@ func TestNewEvaluacionOptativaCondiciones(t *testing.T) {
 	}
 }
 
-func TestNuevaEvaluacionOptativaCondicionSobreParteInexistente(t *testing.T) {
+func TestNewvaluacionOptativaCondicionSobreParteInexistente(t *testing.T) {
 	porcentajes := map[TipoEvaluacion]float64{Teoria: 100}
 	condiciones := map[TipoEvaluacion]CondicionMinima{Practicas: {tipo: AprobarParte}}
 

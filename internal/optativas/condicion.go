@@ -16,6 +16,7 @@ const (
 var (
 	ErrNotaMinimaInvalida             = errors.New("una nota mínima tiene que tener una nota entre 0 y 10")
 	ErrCondicionSobreParteInexistente = errors.New("hay una condición sobre una parte que no está en la evaluación")
+	ErrAprobarParteConNota            = errors.New("una condición de aprobar una parte no puede tener nota")
 )
 
 type CondicionMinima struct {
@@ -24,12 +25,20 @@ type CondicionMinima struct {
 }
 
 func validarCondiciones(condiciones map[TipoEvaluacion]CondicionMinima) error {
-	invalidas := slices.ContainsFunc(slices.Collect(maps.Values(condiciones)), CondicionMinima.esInvalida)
-	return errorSi(invalidas, ErrNotaMinimaInvalida)
+	valores := slices.Collect(maps.Values(condiciones))
+
+	return errors.Join(
+		errorSi(slices.ContainsFunc(valores, CondicionMinima.notaMinimaInvalida), ErrNotaMinimaInvalida),
+		errorSi(slices.ContainsFunc(valores, CondicionMinima.aprobarParteConNota), ErrAprobarParteConNota),
+	)
 }
 
-func (c CondicionMinima) esInvalida() bool {
+func (c CondicionMinima) notaMinimaInvalida() bool {
 	return c.tipo == NotaMinima && !notaEnRango(c.notaMinima)
+}
+
+func (c CondicionMinima) aprobarParteConNota() bool {
+	return c.tipo == AprobarParte && c.notaMinima != nil
 }
 
 func notaEnRango(nota *float64) bool {
