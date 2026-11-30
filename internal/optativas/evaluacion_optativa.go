@@ -84,3 +84,14 @@ func (e EvaluacionOptativa) porcentajeContinua() float64 {
 func (e EvaluacionOptativa) tieneCondicionMinima() bool {
 	return len(e.condiciones) > 0
 }
+
+func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
+	switch {
+	case !superaUmbralContinua(e.porcentajeContinua()):
+		return NoEsContinua
+	case e.tieneCondicionMinima():
+		return ContinuaConCondicionMinima
+	default:
+		return SoloContinua
+	}
+}

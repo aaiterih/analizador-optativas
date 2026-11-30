@@ -110,3 +110,34 @@ func TestNewEvaluacionOptativaNoDependeDeLosMapasOriginales(t *testing.T) {
 		t.Errorf("porcentajeContinua() = %v tras cambiar el mapa original, se esperaba 60", obtenido)
 	}
 }
+
+func TestResultadoContinua(t *testing.T) {
+	casos := map[string]struct {
+		evaluacion EvaluacionOptativa
+		esperado   ResultadoContinua
+	}{
+		"examen": {
+			EvaluacionOptativa{porcentajes: map[TipoEvaluacion]float64{Teoria: 70, Practicas: 30}},
+			NoEsContinua,
+		},
+		"continua con nota mínima": {
+			EvaluacionOptativa{
+				porcentajes: map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60},
+				condiciones: map[TipoEvaluacion]CondicionMinima{Teoria: {tipo: NotaMinima, notaMinima: nota(5)}},
+			},
+			ContinuaConCondicionMinima,
+		},
+		"solo continua": {
+			EvaluacionOptativa{porcentajes: map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}},
+			SoloContinua,
+		},
+	}
+
+	for nombre, caso := range casos {
+		t.Run(nombre, func(t *testing.T) {
+			if obtenido := caso.evaluacion.resultadoContinua(); obtenido != caso.esperado {
+				t.Errorf("resultadoContinua() = %v, se esperaba %v", obtenido, caso.esperado)
+			}
+		})
+	}
+}
