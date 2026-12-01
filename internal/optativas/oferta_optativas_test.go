@@ -40,7 +40,7 @@ func TestOptativasDeContinuaOfertaVacia(t *testing.T) {
 	}
 }
 
-func TestNuevaOfertaOptativasNoDependeDelMapaOriginal(t *testing.T) {
+func TestNewOfertaOptativasNoDependeDelMapaOriginal(t *testing.T) {
 	evaluaciones := map[CodigoAsignatura]EvaluacionOptativa{
 		"continua": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}, nil),
 	}
