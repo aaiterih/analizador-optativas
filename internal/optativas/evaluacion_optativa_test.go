@@ -6,17 +6,24 @@ import (
 )
 
 func TestSuperaUmbralContinua(t *testing.T) {
-	casos := map[float64]bool{
-		51:  true,
-		100: true,
-		50:  false,
-		0:   false,
+	casos := map[string]struct {
+		porcentajes map[TipoEvaluacion]float64
+		esperado    bool
+	}{
+		"más del 50 % de continua": {map[TipoEvaluacion]float64{Teoria: 49, Practicas: 51}, true},
+		"toda la nota de continua": {map[TipoEvaluacion]float64{Practicas: 100}, true},
+		"justo el 50 %":            {map[TipoEvaluacion]float64{Teoria: 50, Practicas: 50}, false},
+		"nada de continua":         {map[TipoEvaluacion]float64{Teoria: 100}, false},
 	}
 
-	for porcentaje, esperado := range casos {
-		if obtenido := superaUmbralContinua(porcentaje); obtenido != esperado {
-			t.Errorf("superaUmbralContinua(%v) = %v, se esperaba %v", porcentaje, obtenido, esperado)
-		}
+	for nombre, caso := range casos {
+		t.Run(nombre, func(t *testing.T) {
+			evaluacion := EvaluacionOptativa{porcentajes: caso.porcentajes}
+
+			if obtenido := evaluacion.superaUmbralContinua(); obtenido != caso.esperado {
+				t.Errorf("superaUmbralContinua() = %v, se esperaba %v", obtenido, caso.esperado)
+			}
+		})
 	}
 }
 

@@ -25,8 +25,7 @@ type EvaluacionOptativa struct {
 func NewEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) (EvaluacionOptativa, error) {
 	err := errors.Join(
 		validarPorcentajes(porcentajes),
-		validarCondiciones(condiciones),
-		validarPartesDeCondiciones(porcentajes, condiciones),
+		validarCondiciones(porcentajes, condiciones),
 	)
 	if err != nil {
 		return EvaluacionOptativa{}, err
@@ -67,8 +66,8 @@ func errorSi(condicion bool, err error) error {
 	return nil
 }
 
-func superaUmbralContinua(porcentajeContinua float64) bool {
-	return porcentajeContinua > umbralEvaluacionContinua
+func (e EvaluacionOptativa) superaUmbralContinua() bool {
+	return e.porcentajeContinua() > umbralEvaluacionContinua
 }
 
 func (e EvaluacionOptativa) porcentajeContinua() float64 {
@@ -87,7 +86,7 @@ func (e EvaluacionOptativa) tieneCondicionMinima() bool {
 
 func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
 	switch {
-	case !superaUmbralContinua(e.porcentajeContinua()):
+	case !e.superaUmbralContinua():
 		return NoEsContinua
 	case e.tieneCondicionMinima():
 		return ContinuaConCondicionMinima
