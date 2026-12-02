@@ -72,13 +72,13 @@ func superaUmbralContinua(porcentajeContinua float64) bool {
 }
 
 func (e EvaluacionOptativa) porcentajeContinua() float64 {
-	suma := 0.0
+	total := 0.0
 	for tipo, porcentaje := range e.porcentajes {
 		if tipo.esContinua() {
-			suma += porcentaje
+			total += porcentaje
 		}
 	}
-	return suma
+	return total
 }
 
 func (e EvaluacionOptativa) tieneCondicionMinima() bool {
