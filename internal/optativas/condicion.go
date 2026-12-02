@@ -36,13 +36,21 @@ func NewCondicionAprobarParte() CondicionMinima {
 	return CondicionMinima{tipo: AprobarParte}
 }
 
-func validarCondiciones(condiciones map[TipoEvaluacion]CondicionMinima) error {
+func validarCondiciones(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) error {
 	valores := slices.Collect(maps.Values(condiciones))
 
 	return errors.Join(
 		errorSi(slices.ContainsFunc(valores, CondicionMinima.notaMinimaInvalida), ErrNotaMinimaInvalida),
 		errorSi(slices.ContainsFunc(valores, CondicionMinima.aprobarParteConNota), ErrAprobarParteConNota),
+		errorSi(tieneParteInexistente(porcentajes, condiciones), ErrCondicionSobreParteInexistente),
 	)
+}
+
+func tieneParteInexistente(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) bool {
+	return slices.ContainsFunc(slices.Collect(maps.Keys(condiciones)), func(tipo TipoEvaluacion) bool {
+		_, existe := porcentajes[tipo]
+		return !existe
+	})
 }
 
 func (c CondicionMinima) notaMinimaInvalida() bool {
@@ -55,12 +63,4 @@ func (c CondicionMinima) aprobarParteConNota() bool {
 
 func notaEnRango(nota *float64) bool {
 	return nota != nil && *nota >= 0 && *nota <= 10
-}
-
-func validarPartesDeCondiciones(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) error {
-	sobreParteInexistente := slices.ContainsFunc(slices.Collect(maps.Keys(condiciones)), func(tipo TipoEvaluacion) bool {
-		_, existe := porcentajes[tipo]
-		return !existe
-	})
-	return errorSi(sobreParteInexistente, ErrCondicionSobreParteInexistente)
 }
