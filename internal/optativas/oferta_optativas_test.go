@@ -52,3 +52,23 @@ func TestNewOfertaOptativasNoDependeDelMapaOriginal(t *testing.T) {
 		t.Errorf("OptativasDeContinua() = %v tras cambiar el mapa original, se esperaba que siguiera la optativa", obtenido)
 	}
 }
+
+func TestOptativasDeContinuaGuiasReales(t *testing.T) {
+	oferta := NewOfertaOptativas("2025-2026", map[CodigoAsignatura]EvaluacionOptativa{
+		"29611FC": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 30, Practicas: 60, Participacion: 10}, nil),
+		"29611AB": evaluacionValida(t,
+			map[TipoEvaluacion]float64{Teoria: 45, Practicas: 45, Participacion: 10},
+			map[TipoEvaluacion]CondicionMinima{
+				Teoria:    {tipo: NotaMinima, notaMinima: nota(5)},
+				Practicas: {tipo: NotaMinima, notaMinima: nota(5)},
+			}),
+	})
+	esperado := map[CodigoAsignatura]ResultadoContinua{
+		"29611FC": SoloContinua,
+		"29611AB": ContinuaConCondicionMinima,
+	}
+
+	if obtenido := oferta.OptativasDeContinua(); !maps.Equal(obtenido, esperado) {
+		t.Errorf("OptativasDeContinua() = %v, se esperaba %v", obtenido, esperado)
+	}
+}
