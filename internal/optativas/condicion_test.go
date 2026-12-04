@@ -6,8 +6,13 @@ import (
 	"testing"
 )
 
-func nota(valor float64) *float64 {
-	return &valor
+func condicionNotaMinima(t *testing.T, nota float64) CondicionMinima {
+	t.Helper()
+	condicion, err := NewCondicionNotaMinima(nota)
+	if err != nil {
+		t.Fatalf("no se esperaba un error al crear la nota mínima: %v", err)
+	}
+	return condicion
 }
 
 func TestNewEvaluacionOptativaCondiciones(t *testing.T) {
@@ -15,12 +20,8 @@ func TestNewEvaluacionOptativaCondiciones(t *testing.T) {
 		condicion CondicionMinima
 		esperado  error
 	}{
-		"nota mínima de 5":           {CondicionMinima{tipo: NotaMinima, notaMinima: nota(5)}, nil},
-		"aprobar una parte sin nota": {CondicionMinima{tipo: AprobarParte}, nil},
-		"aprobar una parte con nota": {CondicionMinima{tipo: AprobarParte, notaMinima: nota(5)}, ErrAprobarParteConNota},
-		"nota mínima sin nota":       {CondicionMinima{tipo: NotaMinima}, ErrNotaMinimaInvalida},
-		"nota mínima de 12":          {CondicionMinima{tipo: NotaMinima, notaMinima: nota(12)}, ErrNotaMinimaInvalida},
-		"nota mínima negativa":       {CondicionMinima{tipo: NotaMinima, notaMinima: nota(-1)}, ErrNotaMinimaInvalida},
+		"nota mínima de 5":  {condicionNotaMinima(t, 5), nil},
+		"aprobar una parte": {NewCondicionAprobarParte(), nil},
 	}
 
 	for nombre, caso := range casos {
@@ -38,7 +39,7 @@ func TestNewEvaluacionOptativaCondiciones(t *testing.T) {
 
 func TestNewEvaluacionOptativaCondicionSobreParteInexistente(t *testing.T) {
 	porcentajes := map[TipoEvaluacion]float64{Teoria: 100}
-	condiciones := map[TipoEvaluacion]CondicionMinima{Practicas: {tipo: AprobarParte}}
+	condiciones := map[TipoEvaluacion]CondicionMinima{Practicas: NewCondicionAprobarParte()}
 
 	_, err := NewEvaluacionOptativa(porcentajes, condiciones)
 

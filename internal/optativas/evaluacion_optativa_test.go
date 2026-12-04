@@ -88,9 +88,9 @@ func TestTieneCondicionMinima(t *testing.T) {
 		esperado    bool
 	}{
 		"sin condiciones":         {nil, false},
-		"con nota mínima":         {map[TipoEvaluacion]CondicionMinima{Teoria: {tipo: NotaMinima, notaMinima: nota(5)}}, true},
-		"con aprobar una parte":   {map[TipoEvaluacion]CondicionMinima{Teoria: {tipo: AprobarParte}}, true},
-		"con las dos condiciones": {map[TipoEvaluacion]CondicionMinima{Teoria: {tipo: NotaMinima, notaMinima: nota(4)}, Practicas: {tipo: AprobarParte}}, true},
+		"con nota mínima":         {map[TipoEvaluacion]CondicionMinima{Teoria: condicionNotaMinima(t, 5)}, true},
+		"con aprobar una parte":   {map[TipoEvaluacion]CondicionMinima{Teoria: NewCondicionAprobarParte()}, true},
+		"con las dos condiciones": {map[TipoEvaluacion]CondicionMinima{Teoria: condicionNotaMinima(t, 4), Practicas: NewCondicionAprobarParte()}, true},
 	}
 
 	for nombre, caso := range casos {
@@ -130,7 +130,7 @@ func TestResultadoContinua(t *testing.T) {
 		"continua con nota mínima": {
 			EvaluacionOptativa{
 				porcentajes: map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60},
-				condiciones: map[TipoEvaluacion]CondicionMinima{Teoria: {tipo: NotaMinima, notaMinima: nota(5)}},
+				condiciones: map[TipoEvaluacion]CondicionMinima{Teoria: condicionNotaMinima(t, 5)},
 			},
 			ContinuaConCondicionMinima,
 		},

@@ -19,7 +19,7 @@ func TestOptativasDeContinua(t *testing.T) {
 		"continua": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}, nil),
 		"continua-con-nota-minima": evaluacionValida(t,
 			map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60},
-			map[TipoEvaluacion]CondicionMinima{Teoria: {tipo: NotaMinima, notaMinima: nota(5)}}),
+			map[TipoEvaluacion]CondicionMinima{Teoria: condicionNotaMinima(t, 5)}),
 		"examen": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 70, Practicas: 30}, nil),
 	})
 	esperado := map[CodigoAsignatura]ResultadoContinua{
@@ -59,8 +59,8 @@ func TestOptativasDeContinuaGuiasReales(t *testing.T) {
 		"29611AB": evaluacionValida(t,
 			map[TipoEvaluacion]float64{Teoria: 45, Practicas: 45, Participacion: 10},
 			map[TipoEvaluacion]CondicionMinima{
-				Teoria:    {tipo: NotaMinima, notaMinima: nota(5)},
-				Practicas: {tipo: NotaMinima, notaMinima: nota(5)},
+				Teoria:    condicionNotaMinima(t, 5),
+				Practicas: condicionNotaMinima(t, 5),
 			}),
 	})
 	esperado := map[CodigoAsignatura]ResultadoContinua{
