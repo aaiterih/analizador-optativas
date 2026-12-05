@@ -21,6 +21,22 @@ Este problema no se soluciona simplemente guardando y buscando archivos por tít
 2. **Análisis:** Usando diferentes reglas, se debe localizar la metodología y la evaluación, cogiendo las distintas variables (porcentajes de teoría/práctica, menciones a trabajos, notas mínimas, etc.) y transformando texto en datos estructurados.
 3. **Cálculo y Generación de resultados:** El programa coge todos esos datos extraídos y los cruza con las preferencias personales de cada estudiante (ej. "dar máxima prioridad a evaluación continua"). Con esa información, calcula una puntuación para cada asignatura y te devuelve una lista ordenada con las optativas que mejor encajan con lo que buscas.
 
+## Cómo se resuelve la HU001
+
+David, en la [HU001](docs/historias-de-usuario.md), quiere encontrar optativas que se aprueben con evaluación continua, sin jugárselo todo a un único examen final. Para responderle, la entrada es `OptativasDeContinua`, de `OfertaOptativas` ([internal/optativas/oferta_optativas.go](internal/optativas/oferta_optativas.go)).
+
+`OfertaOptativas` es la entidad del proyecto: reúne las optativas de un curso académico, cada una identificada por su código oficial de asignatura y con la forma en que se evalúa. Esa forma de evaluar (`EvaluacionOptativa`) se rechaza al crearla si no tiene sentido: porcentajes que no suman 100 o que se salen de 0 a 100, notas mínimas fuera de 0 a 10, o condiciones sobre una parte que la asignatura no tiene.
+
+Con eso, para cada optativa:
+
+1. Sumo lo que pesan prácticas, trabajos, entregables y participación.
+2. Si pasa del 50 %, la optativa es de evaluación continua, como dice el criterio de aceptación de la HU001.
+3. Miro si pide alguna condición mínima, como una nota mínima en teoría o aprobar las prácticas, porque entonces la continua por sí sola no basta.
+
+El resultado dice, de cada optativa de continua, si se aprueba solo con la continua (`SoloContinua`) o si además hay que cumplir una condición (`ContinuaConCondicionMinima`). Las que no son de continua no aparecen.
+
+Para comprobarlo con casos reales, los tests usan los datos de dos guías docentes de 2025-2026 que están en [testdata](testdata): la de Compresión y Recuperación de Información Multimedia (29611FC) sale solo por continua, y la de Programación Lúdica (29611AB) pide un 5 en teoría y otro en prácticas.
+
 ## Configuración del Entorno
 La justificación y capturas de pantalla de la configuración del repositorio (Git, claves SSH y perfil) se encuentran en el siguiente archivo:
 [Ver configuración del repositorio](docs/configuracion.md)
