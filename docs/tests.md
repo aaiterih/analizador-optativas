@@ -2,87 +2,75 @@
 
 Para los tests he elegido tres piezas: la **biblioteca de aserciones**, que compara lo obtenido con lo esperado; el **marco de test**, que organiza los tests en grupos y tablas de casos; y el **test runner**, que encuentra los tests, los ejecuta y da el informe.
 
-Las he probado en mi equipo (WSL con Ubuntu), escribiendo el mismo test con cada opción en una copia del proyecto fuera del repositorio, con el resultado esperado mal puesto a propósito para ver cómo avisa cada una. El test comprueba que `NewEvaluacionOptativa` devuelve un error concreto y que `OptativasDeContinua` devuelve el mapa esperado.
+Las he probado en mi equipo (WSL con Ubuntu), escribiendo el mismo test con cada opción en una copia del proyecto fuera del repositorio, y midiendo las líneas del test y el tiempo medio de 20 ejecuciones de `go test -count=1`. El test de aserciones comprueba que `NewEvaluacionOptativa` devuelve un error concreto y que `OptativasDeContinua` devuelve el mapa esperado; el de marcos comprueba dos casos de `OptativasDeContinua` con una preparación común. El tiempo medio es el `real` de las 20 ejecuciones dividido entre 20.
 
-**Criterio común de mantenimiento:** que la herramienta haya publicado una versión en el último año. Según la [política de versiones de Go](https://go.dev/doc/devel/release#policy), cada versión tiene soporte alrededor de un año, y estas herramientas dependen de ella: las bibliotecas se compilan con mis tests y los runners leen la salida de `go test`. Las fechas las consulté con `go list -m` el 1 de diciembre de 2026, así que el límite es el 1 de diciembre de 2025: una versión anterior a esa fecha no cumple.
-
-![Versiones de las opciones](img/versiones.png)
+![Líneas y tiempo de cada prueba](img/medicion-tests.png)
 
 ## Biblioteca de aserciones
 
 **Búsqueda:** herramientas para comprobar resultados en un test, en la biblioteca estándar y en la sección de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing).
 
-**Aceptación:** 1) que se mantenga; 2) que pueda comprobar un error concreto. Mis tests esperan errores como `ErrPorcentajesNoSuman100`, y `NewEvaluacionOptativa` puede devolver varios a la vez con `errors.Join`.
+**Aceptación:** que pueda comprobar un error concreto. Mis tests esperan errores como `ErrPorcentajesNoSuman100`, y `NewEvaluacionOptativa` puede devolver varios a la vez con `errors.Join`.
 
-**Elección:** la que avisa mejor cuando un test falla: indica la línea, lo esperado y lo obtenido, y enseña todos los fallos del test, no solo el primero.
+**Elección:** entre las que cumplen la aceptación, 1) el tiempo que tarda el mismo test y 2) las líneas que hacen falta para escribir las mismas comprobaciones.
 
-- **[`testing`](https://pkg.go.dev/testing)**: con [`errors.Is`](https://pkg.go.dev/errors#Is) y [`maps.Equal`](https://pkg.go.dev/maps#Equal): sin biblioteca externa. Comparo con un `if` y aviso con `t.Errorf`. Avisa de **los dos fallos** en dos líneas, con el mensaje que escribo yo.
+- **[`testing`](https://pkg.go.dev/testing)**: no es una biblioteca de aserciones, porque no trae funciones para comparar. La alternativa en la biblioteca estándar es comparar con [`errors.Is`](https://pkg.go.dev/errors#Is) y [`maps.Equal`](https://pkg.go.dev/maps#Equal) dentro de un `if` y avisar con `t.Errorf`. Tiempo: 0,21 s · Líneas: 21
 
-  ![Fallo con testing](img/aserciones-testing.png)
+- **[testify](https://github.com/stretchr/testify)** (`assert.ErrorIs`, `assert.Equal`). Tiempo: 0,26 s · Líneas: 17
 
-- **[testify](https://github.com/stretchr/testify)** (`v1.12.1`, 17-08-2026): también avisa de los dos, pero repite **tres veces** el error al recorrer la cadena de `errors.Join`, y en el mapa añade los nombres de los tipos y las longitudes, todo en inglés.
+- **[gomega](https://onsi.github.io/gomega/)** (`MatchError`, `Equal`). Tiempo: 0,42 s · Líneas: 18
 
-  ![Fallo con testify](img/aserciones-testify.png)
+- **[go-cmp](https://pkg.go.dev/github.com/google/go-cmp/cmp)**: no es una biblioteca de aserciones, sino de comparación de valores (`cmp.Diff`), así que no la tengo en cuenta.
 
-- **[gomega](https://onsi.github.io/gomega/)** (`v1.44.0`, 24-09-2026): al fallar el error, imprime el contenido interno del valor, con direcciones de memoria que no ayudan a entender qué pasó. Además, con la configuración por defecto (`NewWithT`) el test se corta en el primer fallo, así que el fallo del mapa **no aparece**.
-
-  ![Fallo con gomega](img/aserciones-gomega.png)
-
-- **[go-cmp](https://pkg.go.dev/github.com/google/go-cmp/cmp)** (`v0.7.0`, 14-01-2025): no es una biblioteca de aserciones, sino de comparación de valores, y no cumple el mantenimiento. Aun así, da la diferencia más clara del mapa.
-
-  ![Fallo con go-cmp](img/aserciones-cmp.png)
-
-Con `testing` los mensajes los he escrito yo para este test. testify y gomega permiten añadir uno propio, pero se suma a su bloque, no lo sustituye.
-
-**Elegida: `testing`**, la más clara de las que cumplen la aceptación. El precio es escribir yo las comparaciones y los mensajes.
+**Elegida: las comparaciones de la biblioteca estándar**, sin biblioteca de aserciones. Es la más rápida; testify y gomega ahorran 4 y 3 líneas, pero tardan más porque se compilan con el test.
 
 ## Marco de test
 
 **Búsqueda:** marcos que organicen los tests en grupos y tablas, en la biblioteca estándar y en la sección de marcos de test de [Awesome Go](https://github.com/avelino/awesome-go#testing-frameworks).
 
-**Aceptación:** 1) mantenimiento; 2) que no obligue a reescribir los tests que ya tengo.
+**Aceptación:** que permita agrupar casos de prueba y compartir el código que los prepara.
 
-- **[`testing`](https://pkg.go.dev/testing)**: mis tablas usan [`t.Run`](https://pkg.go.dev/testing#T.Run), así que si falla un caso sé cuál ("nota mínima de 12"), y `evaluacionValida` usa [`t.Helper`](https://pkg.go.dev/testing#T.Helper) para que el aviso apunte al test y no a la ayuda.
+**Elección:** entre los que cumplen la aceptación, 1) las líneas que hacen falta para escribir el mismo test y 2) el tiempo que tarda.
 
-- **[Ginkgo](https://onsi.github.io/ginkgo/)** (`v2.34.0`, 02-11-2026): marco BDD con `Describe` e `It`. Habría que reescribir todos mis tests como especificaciones, con un arranque por paquete (`RegisterFailHandler` y `RunSpecs`) y las especificaciones en una variable de paquete (`var _ = Describe(...)`). Además, su documentación dice que "is best paired with the Gomega matcher library", y gomega ya la descarté por su aviso.
+- **[`testing`](https://pkg.go.dev/testing)**: agrupa casos con [`t.Run`](https://pkg.go.dev/testing#T.Run) y comparte la preparación con funciones de ayuda marcadas con [`t.Helper`](https://pkg.go.dev/testing#T.Helper). Líneas: 23 · Tiempo: 0,21 s
 
-  ![Fallo con Ginkgo](img/marco-ginkgo.png)
+- **[Ginkgo](https://onsi.github.io/ginkgo/)**: agrupa con `Describe` e `It` y comparte la preparación con `BeforeEach`. Necesita un arranque por paquete (`RegisterFailHandler` y `RunSpecs`). Líneas: 30 · Tiempo: 0,57 s
 
-- **[goblin](https://github.com/franela/goblin)** (03-10-2021): marco que organiza los tests como frases con `Describe` e `It`, igual que Mocha en JavaScript. Su última versión es anterior al 1 de diciembre de 2025, así que no cumple el mantenimiento.
+- **[goblin](https://github.com/franela/goblin)**: agrupa con `Describe` e `It`, igual que Mocha en JavaScript, y comparte la preparación con `BeforeEach`. Líneas: 28 · Tiempo: 0,21 s
 
-  ![Fallo con goblin](img/marco-goblin.png)
-
-**Elegida: `testing`**, porque mis tests ya están escritos con él. Ginkgo me obligaría a reescribirlos todos con `Describe` e `It`. Además, su documentación recomienda usarlo con gomega, que ya descarté.
+**Elegido: `testing`**, que necesita menos líneas y tarda lo mismo que goblin.
 
 ## Test runner
 
 **Búsqueda:** programas que ejecutan tests de Go, en la orden que trae Go y en la sección de testing de [Awesome Go](https://github.com/avelino/awesome-go#testing).
 
-**Aceptación:** 1) mantenimiento; 2) que ejecute los tests de `testing` sin cambiarlos; 3) que se pueda lanzar desde el `justfile`; 4) que no escriba en el repositorio o se pueda configurar para escribir fuera, porque en el [objetivo 5](https://jj.github.io/IV/documentos/proyecto/5.Docker) no se podrá. Lo comprobé ejecutando cada uno sobre una copia del repositorio sin permisos de escritura (gotest, en su propia captura):
+**Aceptación:** 1) que no escriba en el repositorio o se pueda configurar para escribir fuera, porque en el objetivo 5 no se podrá; 2) que se pueda lanzar desde el `justfile`. Lo comprobé ejecutando cada uno sobre una copia del repositorio sin permisos de escritura (gotest, en su propia captura):
 
 ![Runners con el repositorio en solo lectura](img/solo-lectura.png)
 
-**Elección:** entre los que cumplen la aceptación, la información que da cuando falla un test: cuál ha fallado, en qué fichero y línea, y si da un recuento de cuántos han fallado de cuántos.
+**Elección:** entre los que cumplen la aceptación, 1) el tiempo medio de ejecutar los tests del proyecto (10 ejecuciones con `-count=1`, para que no use la caché) y 2) la información que da cuando falla un test: cuál ha fallado, en qué fichero y línea, y si da un recuento de cuántos han fallado de cuántos.
 
-- **[`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages)**: cumple los cuatro criterios; compila en la caché de Go (`GOCACHE`), fuera del repositorio. Avisa de cada fallo con fichero, línea y mensaje, y con `-cover` da la cobertura (**100 %**), pero no da un recuento final. En el `justfile`: `test: go test ./...`.
+![Tiempo de cada runner en 10 ejecuciones](img/medicion-runners.png)
+
+- **[`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages)**: compila en la caché de Go (`GOCACHE`), fuera del repositorio. Tarda 0,27 s de media. Avisa de cada fallo con fichero, línea y mensaje, pero no da un recuento final.
 
   ![Runner go test](img/runner-go-test.png)
 
-  ![Cobertura con go test](img/cobertura.png)
-
-- **[gotest](https://github.com/rakyll/gotest)** (`v0.0.7`, 10-01-2026): cumple los cuatro criterios, pero da la misma información que `go test`, solo que con colores.
+- **[gotest](https://github.com/rakyll/gotest)**: tarda 0,22 s de media y da la misma información que `go test`, solo que con colores.
 
   ![Runner gotest](img/runner-gotest.png)
 
-- **[gotestsum](https://github.com/gotestyourself/gotestsum)** (`v1.13.0`, 11-09-2025): es el que más información da, con un recuento final (`DONE 1 tests, 1 failure`), pero no cumple el mantenimiento.
+- **[gotestsum](https://github.com/gotestyourself/gotestsum)**: tarda 0,22 s de media y es el que más información da, con un recuento final (`DONE 1 tests, 1 failure`).
 
   ![Runner gotestsum](img/runner-gotestsum.png)
 
-- **[CLI de Ginkgo](https://onsi.github.io/ginkgo/)** (`v2.34.0`): por defecto copia el binario de los tests en la carpeta del paquete y falla en solo lectura con `permission denied` (criterio 4), y `--output-dir` no lo evita porque solo cambia dónde van los informes. Compilando antes los tests fuera del repositorio (`go test -c -o /tmp/...`) ya no escribe en él, pero entonces no ejecuta mis tests: como no usan Ginkgo, el binario no reconoce sus opciones (`flag provided but not defined: -ginkgo.seed`), así que tampoco cumple el criterio 2.
+- **[CLI de Ginkgo](https://onsi.github.io/ginkgo/)**: copia el binario de los tests en la carpeta del paquete y falla en solo lectura con `permission denied`. `--output-dir` no lo evita, porque solo cambia dónde van los informes. No cumple el criterio 1.
 
-  ![Runner Ginkgo con mis tests en solo lectura](img/runner-ginkgo.png)
+  ![Runner Ginkgo en solo lectura](img/runner-ginkgo.png)
 
-**Elegida: `go test`**, que se lanza con `just test`. Solo `go test` y gotest cumplen la aceptación, y en lo que mido dan la misma información cuando falla un test: gotest solo añade colores. Como no hay diferencia, sigo lo que pide el guion desde el [objetivo 3](https://jj.github.io/IV/documentos/proyecto/3.Automatizar): si el lenguaje tiene un estándar, primero hay que conocerlo y después seguirlo, y `go test` es la orden estándar de Go para ejecutar los tests.
+Los tres que cumplen la aceptación tardan prácticamente lo mismo (0,05 s de diferencia como mucho), porque gotest y gotestsum llaman a `go test` por debajo.
+
+**Elegido: gotestsum**, que tarda prácticamente lo mismo que los otros y es el único que da un recuento final. Se instala con `just install` (`go install gotest.tools/gotestsum@v1.13.0`) y se lanza con `just test`.
 
 ## F.I.R.S.T.
 
@@ -90,7 +78,7 @@ Con `testing` los mensajes los he escrito yo para este test. testify y gomega pe
 - **Independent:** cada caso crea sus propios objetos; `go test -shuffle=on -count=10 ./...` los ejecuta diez veces en orden aleatorio y siempre pasan.
 - **Repeatable:** `go test -count=20 ./...` pasa las veinte veces. Al principio el test de porcentajes con decimales fallaba al azar, porque los mapas se recorren en orden aleatorio y sumar decimales en distinto orden cambia el último decimal; lo arreglé comparando con una tolerancia.
 - **Self-validating:** cada test compara con lo esperado y falla solo. Al cambiar `>` por `>=` en `superaUmbralContinua` falla `TestSuperaUmbralContinua`.
-- **Timely:** cada test está en el mismo commit que el código del issue que comprueba; se escribieron a la vez, no antes.
+- **Timely:** cada test está en el mismo commit que el código del issue que comprueba.
 
 ![Comprobaciones de F.I.R.S.T.](img/first.png)
 
