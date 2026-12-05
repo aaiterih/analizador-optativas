@@ -5,4 +5,4 @@ automatizar:
   fichero: justfile
   orden: just
 
-test: internal/optativas/evaluacion_optativa_test.go
+test: internal/optativas/oferta_optativas_test.go
