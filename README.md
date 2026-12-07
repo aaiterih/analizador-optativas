@@ -35,7 +35,7 @@ Con eso, para cada optativa:
 
 El resultado dice, de cada optativa de continua, si se aprueba solo con la continua (`SoloContinua`) o si además hay que cumplir una condición (`ContinuaConCondicionMinima`). Las que no son de continua no aparecen.
 
-Para comprobarlo con casos reales, los tests usan los datos de dos guías docentes de 2025-2026 que están en [testdata](testdata): la de Compresión y Recuperación de Información Multimedia (29611FC) sale solo por continua, y la de Programación Lúdica (29611AB) pide un 5 en teoría y otro en prácticas.
+Para comprobarlo con casos reales, los tests usan los datos de dos [guías docentes de 2025-2026](https://grados.ugr.es/informacion/guias-docentes-firmadas/2025-2026/grado-ingenieria-informatica): la de Compresión y Recuperación de Información Multimedia (29611FC) sale solo por continua, y la de Programación Lúdica (29611AB) pide un 5 en teoría y otro en prácticas.
 
 ## Configuración del Entorno
 La justificación y capturas de pantalla de la configuración del repositorio (Git, claves SSH y perfil) se encuentran en el siguiente archivo:
