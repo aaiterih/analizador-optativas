@@ -42,7 +42,7 @@ func TestNewEvaluacionOptativaPorcentajes(t *testing.T) {
 
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
-			_, err := NewEvaluacionOptativa(caso.porcentajes, nil)
+			_, err := NewEvaluacionOptativa(caso.porcentajes)
 
 			if !errors.Is(err, caso.esperado) {
 				t.Errorf("se esperaba %v, se obtuvo %v", caso.esperado, err)
@@ -84,18 +84,17 @@ func TestPorcentajeContinuaNoModificaLaEvaluacion(t *testing.T) {
 
 func TestTieneCondicionMinima(t *testing.T) {
 	casos := map[string]struct {
-		condiciones map[TipoEvaluacion]CondicionMinima
-		esperado    bool
+		partesConCondicion []TipoEvaluacion
+		esperado           bool
 	}{
-		"sin condiciones":         {nil, false},
-		"con nota mínima":         {map[TipoEvaluacion]CondicionMinima{Teoria: condicionNotaMinima(t, 5)}, true},
-		"con aprobar una parte":   {map[TipoEvaluacion]CondicionMinima{Teoria: NewCondicionAprobarParte()}, true},
-		"con las dos condiciones": {map[TipoEvaluacion]CondicionMinima{Teoria: condicionNotaMinima(t, 4), Practicas: NewCondicionAprobarParte()}, true},
+		"sin condiciones":     {nil, false},
+		"con una condición":   {[]TipoEvaluacion{Teoria}, true},
+		"con dos condiciones": {[]TipoEvaluacion{Teoria, Practicas}, true},
 	}
 
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
-			evaluacion := EvaluacionOptativa{condiciones: caso.condiciones}
+			evaluacion := EvaluacionOptativa{partesConCondicion: caso.partesConCondicion}
 
 			if obtenido := evaluacion.tieneCondicionMinima(); obtenido != caso.esperado {
 				t.Errorf("tieneCondicionMinima() = %v, se esperaba %v", obtenido, caso.esperado)
@@ -106,7 +105,7 @@ func TestTieneCondicionMinima(t *testing.T) {
 
 func TestNewEvaluacionOptativaNoDependeDeLosMapasOriginales(t *testing.T) {
 	porcentajes := map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}
-	evaluacion, err := NewEvaluacionOptativa(porcentajes, nil)
+	evaluacion, err := NewEvaluacionOptativa(porcentajes)
 	if err != nil {
 		t.Fatalf("no se esperaba un error: %v", err)
 	}
@@ -129,8 +128,8 @@ func TestResultadoContinua(t *testing.T) {
 		},
 		"continua con nota mínima": {
 			EvaluacionOptativa{
-				porcentajes: map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60},
-				condiciones: map[TipoEvaluacion]CondicionMinima{Teoria: condicionNotaMinima(t, 5)},
+				porcentajes:        map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60},
+				partesConCondicion: []TipoEvaluacion{Teoria},
 			},
 			ContinuaConCondicionMinima,
 		},
@@ -146,5 +145,13 @@ func TestResultadoContinua(t *testing.T) {
 				t.Errorf("resultadoContinua() = %v, se esperaba %v", obtenido, caso.esperado)
 			}
 		})
+	}
+}
+
+func TestNewEvaluacionOptativaCondicionSobreParteInexistente(t *testing.T) {
+	_, err := NewEvaluacionOptativa(map[TipoEvaluacion]float64{Teoria: 100}, Practicas)
+
+	if !errors.Is(err, ErrCondicionSobreParteInexistente) {
+		t.Errorf("se esperaba %v, se obtuvo %v", ErrCondicionSobreParteInexistente, err)
 	}
 }

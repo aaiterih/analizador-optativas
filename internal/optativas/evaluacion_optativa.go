@@ -13,25 +13,29 @@ const (
 )
 
 var (
-	ErrPorcentajeFueraDeRango = errors.New("hay un porcentaje fuera del rango de 0 a 100")
-	ErrPorcentajesNoSuman100  = errors.New("los porcentajes no suman 100")
+	ErrPorcentajeFueraDeRango         = errors.New("hay un porcentaje fuera del rango de 0 a 100")
+	ErrPorcentajesNoSuman100          = errors.New("los porcentajes no suman 100")
+	ErrCondicionSobreParteInexistente = errors.New("hay una condición sobre una parte que no está en la evaluación")
 )
 
 type EvaluacionOptativa struct {
-	porcentajes map[TipoEvaluacion]float64
-	condiciones map[TipoEvaluacion]CondicionMinima
+	porcentajes        map[TipoEvaluacion]float64
+	partesConCondicion []TipoEvaluacion
 }
 
-func NewEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) (EvaluacionOptativa, error) {
+func NewEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) (EvaluacionOptativa, error) {
 	err := errors.Join(
 		validarPorcentajes(porcentajes),
-		validarCondiciones(porcentajes, condiciones),
+		errorSi(slices.ContainsFunc(partesConCondicion, func(parte TipoEvaluacion) bool {
+			_, existe := porcentajes[parte]
+			return !existe
+		}), ErrCondicionSobreParteInexistente),
 	)
 	if err != nil {
 		return EvaluacionOptativa{}, err
 	}
 
-	return EvaluacionOptativa{porcentajes: maps.Clone(porcentajes), condiciones: maps.Clone(condiciones)}, nil
+	return EvaluacionOptativa{porcentajes: maps.Clone(porcentajes), partesConCondicion: slices.Clone(partesConCondicion)}, nil
 }
 
 func validarPorcentajes(porcentajes map[TipoEvaluacion]float64) error {
@@ -81,7 +85,7 @@ func (e EvaluacionOptativa) porcentajeContinua() float64 {
 }
 
 func (e EvaluacionOptativa) tieneCondicionMinima() bool {
-	return len(e.condiciones) > 0
+	return len(e.partesConCondicion) > 0
 }
 
 func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {

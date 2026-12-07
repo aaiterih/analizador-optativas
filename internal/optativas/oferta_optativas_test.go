@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-func evaluacionValida(t *testing.T, porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) EvaluacionOptativa {
+func evaluacionValida(t *testing.T, porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) EvaluacionOptativa {
 	t.Helper()
-	evaluacion, err := NewEvaluacionOptativa(porcentajes, condiciones)
+	evaluacion, err := NewEvaluacionOptativa(porcentajes, partesConCondicion...)
 	if err != nil {
 		t.Fatalf("no se esperaba un error al crear la evaluación: %v", err)
 	}
@@ -28,10 +28,10 @@ func ofertaCon(t *testing.T, evaluaciones map[CodigoAsignatura]EvaluacionOptativ
 
 func TestIncorporarEvaluacionRepetida(t *testing.T) {
 	oferta := ofertaCon(t, map[CodigoAsignatura]EvaluacionOptativa{
-		"00000AA": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}, nil),
+		"00000AA": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}),
 	})
 
-	err := oferta.IncorporarEvaluacion("00000AA", evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 70, Practicas: 30}, nil))
+	err := oferta.IncorporarEvaluacion("00000AA", evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 70, Practicas: 30}))
 
 	if !errors.Is(err, ErrOptativaRepetida) {
 		t.Errorf("IncorporarEvaluacion() = %v, se esperaba %v", err, ErrOptativaRepetida)
@@ -43,11 +43,9 @@ func TestIncorporarEvaluacionRepetida(t *testing.T) {
 
 func TestOptativasDeContinua(t *testing.T) {
 	oferta := ofertaCon(t, map[CodigoAsignatura]EvaluacionOptativa{
-		"00000AA": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}, nil),
-		"00000AB": evaluacionValida(t,
-			map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60},
-			map[TipoEvaluacion]CondicionMinima{Teoria: condicionNotaMinima(t, 5)}),
-		"00000AC": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 70, Practicas: 30}, nil),
+		"00000AA": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}),
+		"00000AB": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}, Teoria),
+		"00000AC": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 70, Practicas: 30}),
 	})
 	esperado := map[CodigoAsignatura]ResultadoContinua{
 		"00000AA": SoloContinua,
@@ -69,13 +67,8 @@ func TestOptativasDeContinuaOfertaVacia(t *testing.T) {
 
 func TestOptativasDeContinuaGuiasReales(t *testing.T) {
 	oferta := ofertaCon(t, map[CodigoAsignatura]EvaluacionOptativa{
-		"29611FC": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 30, Practicas: 60, Participacion: 10}, nil),
-		"29611AB": evaluacionValida(t,
-			map[TipoEvaluacion]float64{Teoria: 45, Practicas: 45, Participacion: 10},
-			map[TipoEvaluacion]CondicionMinima{
-				Teoria:    condicionNotaMinima(t, 5),
-				Practicas: condicionNotaMinima(t, 5),
-			}),
+		"29611FC": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 30, Practicas: 60, Participacion: 10}),
+		"29611AB": evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 45, Practicas: 45, Participacion: 10}, Teoria, Practicas),
 	})
 	esperado := map[CodigoAsignatura]ResultadoContinua{
 		"29611FC": SoloContinua,
