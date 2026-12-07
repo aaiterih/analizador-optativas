@@ -18,9 +18,13 @@ func NewOfertaOptativas(cursoAcademico string) *OfertaOptativas {
 	return &OfertaOptativas{cursoAcademico: cursoAcademico, evaluaciones: make(map[CodigoAsignatura]EvaluacionOptativa)}
 }
 
-func (o *OfertaOptativas) IncorporarEvaluacion(codigo CodigoAsignatura, evaluacion EvaluacionOptativa) error {
+func (o *OfertaOptativas) IncorporarEvaluacion(codigo CodigoAsignatura, porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) error {
 	if _, existe := o.evaluaciones[codigo]; existe {
 		return ErrOptativaRepetida
+	}
+	evaluacion, err := newEvaluacionOptativa(porcentajes, partesConCondicion...)
+	if err != nil {
+		return err
 	}
 	o.evaluaciones[codigo] = evaluacion
 	return nil

@@ -42,7 +42,7 @@ func TestNewEvaluacionOptativaPorcentajes(t *testing.T) {
 
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
-			_, err := NewEvaluacionOptativa(caso.porcentajes)
+			_, err := newEvaluacionOptativa(caso.porcentajes)
 
 			if !errors.Is(err, caso.esperado) {
 				t.Errorf("se esperaba %v, se obtuvo %v", caso.esperado, err)
@@ -105,7 +105,7 @@ func TestTieneCondicionMinima(t *testing.T) {
 
 func TestNewEvaluacionOptativaNoDependeDeLosMapasOriginales(t *testing.T) {
 	porcentajes := map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}
-	evaluacion, err := NewEvaluacionOptativa(porcentajes)
+	evaluacion, err := newEvaluacionOptativa(porcentajes)
 	if err != nil {
 		t.Fatalf("no se esperaba un error: %v", err)
 	}
@@ -149,7 +149,7 @@ func TestResultadoContinua(t *testing.T) {
 }
 
 func TestNewEvaluacionOptativaCondicionSobreParteInexistente(t *testing.T) {
-	_, err := NewEvaluacionOptativa(map[TipoEvaluacion]float64{Teoria: 100}, Practicas)
+	_, err := newEvaluacionOptativa(map[TipoEvaluacion]float64{Teoria: 100}, Practicas)
 
 	if !errors.Is(err, ErrCondicionSobreParteInexistente) {
 		t.Errorf("se esperaba %v, se obtuvo %v", ErrCondicionSobreParteInexistente, err)

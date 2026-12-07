@@ -23,7 +23,7 @@ type EvaluacionOptativa struct {
 	partesConCondicion []TipoEvaluacion
 }
 
-func NewEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) (EvaluacionOptativa, error) {
+func newEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) (EvaluacionOptativa, error) {
 	err := errors.Join(
 		validarPorcentajes(porcentajes),
 		errorSi(slices.ContainsFunc(partesConCondicion, func(parte TipoEvaluacion) bool {
