@@ -24,26 +24,18 @@ type EvaluacionOptativa struct {
 }
 
 func newEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) (EvaluacionOptativa, error) {
-	err := errors.Join(
-		validarPorcentajes(porcentajes),
-		errorSi(slices.ContainsFunc(partesConCondicion, func(parte TipoEvaluacion) bool {
-			_, existe := porcentajes[parte]
-			return !existe
-		}), ErrCondicionSobreParteInexistente),
-	)
-	if err != nil {
+	evaluacion := EvaluacionOptativa{porcentajes: maps.Clone(porcentajes), partesConCondicion: slices.Clone(partesConCondicion)}
+	if err := evaluacion.validar(); err != nil {
 		return EvaluacionOptativa{}, err
 	}
-
-	return EvaluacionOptativa{porcentajes: maps.Clone(porcentajes), partesConCondicion: slices.Clone(partesConCondicion)}, nil
+	return evaluacion, nil
 }
 
-func validarPorcentajes(porcentajes map[TipoEvaluacion]float64) error {
-	valores := slices.Collect(maps.Values(porcentajes))
-
+func (e EvaluacionOptativa) validar() error {
 	return errors.Join(
-		errorSi(slices.ContainsFunc(valores, fueraDeRango), ErrPorcentajeFueraDeRango),
-		errorSi(!sumaCien(valores), ErrPorcentajesNoSuman100),
+		errorSi(slices.ContainsFunc(slices.Collect(maps.Values(e.porcentajes)), fueraDeRango), ErrPorcentajeFueraDeRango),
+		errorSi(math.Abs(e.porcentajeDe(cualquierParte)-100) > toleranciaSuma, ErrPorcentajesNoSuman100),
+		errorSi(slices.ContainsFunc(e.partesConCondicion, e.noTiene), ErrCondicionSobreParteInexistente),
 	)
 }
 
@@ -51,16 +43,13 @@ func fueraDeRango(porcentaje float64) bool {
 	return porcentaje < 0 || porcentaje > 100
 }
 
-func sumaCien(valores []float64) bool {
-	return math.Abs(suma(valores)-100) < toleranciaSuma
+func cualquierParte(TipoEvaluacion) bool {
+	return true
 }
 
-func suma(valores []float64) float64 {
-	total := 0.0
-	for _, valor := range valores {
-		total += valor
-	}
-	return total
+func (e EvaluacionOptativa) noTiene(parte TipoEvaluacion) bool {
+	_, existe := e.porcentajes[parte]
+	return !existe
 }
 
 func errorSi(condicion bool, err error) error {
@@ -70,29 +59,25 @@ func errorSi(condicion bool, err error) error {
 	return nil
 }
 
-func (e EvaluacionOptativa) superaUmbralContinua() bool {
-	return e.porcentajeContinua() > umbralEvaluacionContinua
-}
-
-func (e EvaluacionOptativa) porcentajeContinua() float64 {
+func (e EvaluacionOptativa) porcentajeDe(cuenta func(TipoEvaluacion) bool) float64 {
 	total := 0.0
-	for tipo, porcentaje := range e.porcentajes {
-		if tipo.esContinua() {
+	for parte, porcentaje := range e.porcentajes {
+		if cuenta(parte) {
 			total += porcentaje
 		}
 	}
 	return total
 }
 
-func (e EvaluacionOptativa) tieneCondicionMinima() bool {
-	return len(e.partesConCondicion) > 0
+func (e EvaluacionOptativa) superaUmbralContinua() bool {
+	return e.porcentajeDe(TipoEvaluacion.esContinua) > umbralEvaluacionContinua
 }
 
 func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
 	switch {
 	case !e.superaUmbralContinua():
 		return NoEsContinua
-	case e.tieneCondicionMinima():
+	case len(e.partesConCondicion) > 0:
 		return ContinuaConCondicionMinima
 	default:
 		return SoloContinua
