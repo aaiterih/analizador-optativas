@@ -1,6 +1,6 @@
 install:
 	go mod download
-	go install gotest.tools/gotestsum@v1.13.0
+	go install gotest.tools/gotestsum@latest
 
 check:
 	gofmt -e . > /dev/null
