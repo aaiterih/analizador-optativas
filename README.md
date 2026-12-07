@@ -25,7 +25,7 @@ Este problema no se soluciona simplemente guardando y buscando archivos por tít
 
 David, en la [HU001](docs/historias-de-usuario.md), quiere encontrar optativas que se aprueben con evaluación continua, sin jugárselo todo a un único examen final. Para responderle, la entrada es `OptativasDeContinua`, de `OfertaOptativas` ([internal/optativas/oferta_optativas.go](internal/optativas/oferta_optativas.go)).
 
-`OfertaOptativas` es la entidad del proyecto: reúne las optativas de un curso académico, cada una identificada por su código oficial de asignatura y con la forma en que se evalúa. Esa forma de evaluar (`EvaluacionOptativa`) se rechaza al crearla si no tiene sentido: porcentajes que no suman 100 o que se salen de 0 a 100, notas mínimas fuera de 0 a 10, o condiciones sobre una parte que la asignatura no tiene.
+`OfertaOptativas` es la entidad del proyecto: reúne las optativas de un curso académico, cada una identificada por su código oficial de asignatura y con la forma en que se evalúa. Esa forma de evaluar (`EvaluacionOptativa`) se rechaza al crearla si no tiene sentido: porcentajes que no suman 100 o que se salen de 0 a 100, o condiciones sobre una parte que la asignatura no tiene. Las evaluaciones solo se crean a través de la oferta, con `IncorporarEvaluacion`.
 
 Con eso, para cada optativa:
 
