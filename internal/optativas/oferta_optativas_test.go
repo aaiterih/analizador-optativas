@@ -32,8 +32,8 @@ func TestIncorporarEvaluacionInvalida(t *testing.T) {
 
 	err := oferta.IncorporarEvaluacion("00000AA", map[TipoEvaluacion]float64{Teoria: 50, Practicas: 30})
 
-	if !errors.Is(err, ErrPorcentajesNoSuman100) {
-		t.Errorf("IncorporarEvaluacion() = %v, se esperaba %v", err, ErrPorcentajesNoSuman100)
+	if esperado := (PorcentajesNoSuman100Error{Suma: 80}); !errors.Is(err, esperado) {
+		t.Errorf("IncorporarEvaluacion() = %v, se esperaba %v", err, esperado)
 	}
 	if obtenido := oferta.OptativasDeContinua(); len(obtenido) != 0 {
 		t.Errorf("OptativasDeContinua() = %v, no se esperaba ninguna optativa", obtenido)

@@ -2,6 +2,7 @@ package optativas
 
 import (
 	"errors"
+	"fmt"
 	"maps"
 	"math"
 	"slices"
@@ -12,11 +13,30 @@ const (
 	toleranciaSuma           = 1e-9
 )
 
-var (
-	ErrPorcentajeFueraDeRango         = errors.New("hay un porcentaje fuera del rango de 0 a 100")
-	ErrPorcentajesNoSuman100          = errors.New("los porcentajes no suman 100")
-	ErrCondicionSobreParteInexistente = errors.New("hay una condición sobre una parte que no está en la evaluación")
-)
+type PorcentajeFueraDeRangoError struct {
+	Parte      TipoEvaluacion
+	Porcentaje float64
+}
+
+func (e PorcentajeFueraDeRangoError) Error() string {
+	return fmt.Sprintf("%s pesa un %v %%, fuera del rango de 0 a 100", e.Parte, e.Porcentaje)
+}
+
+type PorcentajesNoSuman100Error struct {
+	Suma float64
+}
+
+func (e PorcentajesNoSuman100Error) Error() string {
+	return fmt.Sprintf("los porcentajes suman %v y tienen que sumar 100", e.Suma)
+}
+
+type CondicionSobreParteInexistenteError struct {
+	Parte TipoEvaluacion
+}
+
+func (e CondicionSobreParteInexistenteError) Error() string {
+	return fmt.Sprintf("hay una condición sobre %s, que no está en la evaluación", e.Parte)
+}
 
 type EvaluacionOptativa struct {
 	porcentajes        map[TipoEvaluacion]float64
@@ -32,31 +52,25 @@ func newEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, partesConCond
 }
 
 func (e EvaluacionOptativa) validar() error {
-	return errors.Join(
-		errorSi(slices.ContainsFunc(slices.Collect(maps.Values(e.porcentajes)), fueraDeRango), ErrPorcentajeFueraDeRango),
-		errorSi(math.Abs(e.porcentajeDe(cualquierParte)-100) > toleranciaSuma, ErrPorcentajesNoSuman100),
-		errorSi(slices.ContainsFunc(e.partesConCondicion, e.noTiene), ErrCondicionSobreParteInexistente),
-	)
-}
-
-func fueraDeRango(porcentaje float64) bool {
-	return porcentaje < 0 || porcentaje > 100
+	var errores []error
+	for parte, porcentaje := range e.porcentajes {
+		if porcentaje < 0 || porcentaje > 100 {
+			errores = append(errores, PorcentajeFueraDeRangoError{Parte: parte, Porcentaje: porcentaje})
+		}
+	}
+	if suma := e.porcentajeDe(cualquierParte); math.Abs(suma-100) > toleranciaSuma {
+		errores = append(errores, PorcentajesNoSuman100Error{Suma: suma})
+	}
+	for _, parte := range e.partesConCondicion {
+		if _, existe := e.porcentajes[parte]; !existe {
+			errores = append(errores, CondicionSobreParteInexistenteError{Parte: parte})
+		}
+	}
+	return errors.Join(errores...)
 }
 
 func cualquierParte(TipoEvaluacion) bool {
 	return true
-}
-
-func (e EvaluacionOptativa) noTiene(parte TipoEvaluacion) bool {
-	_, existe := e.porcentajes[parte]
-	return !existe
-}
-
-func errorSi(condicion bool, err error) error {
-	if condicion {
-		return err
-	}
-	return nil
 }
 
 func (e EvaluacionOptativa) porcentajeDe(cuenta func(TipoEvaluacion) bool) float64 {
