@@ -1,5 +1,7 @@
 package optativas
 
+import "slices"
+
 type TipoEvaluacion string
 
 const (
@@ -9,3 +11,7 @@ const (
 	Entregables   TipoEvaluacion = "entregables"
 	Participacion TipoEvaluacion = "participacion"
 )
+
+func (t TipoEvaluacion) esContinua() bool {
+	return slices.Contains([]TipoEvaluacion{Practicas, Trabajos, Entregables, Participacion}, t)
+}
