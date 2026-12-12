@@ -69,8 +69,12 @@ func parteNombrada(actividad string) (TipoEvaluacion, bool) {
 func partesConMinimos(ordinaria string) []TipoEvaluacion {
 	var partes []TipoEvaluacion
 	for _, parrafo := range parrafoConMinimos.FindAllStringSubmatch(ordinaria, -1) {
+		texto := strings.ToLower(parrafo[1])
+		if strings.Contains(texto, "no se exigen") {
+			continue
+		}
 		for _, p := range partesPorPalabra {
-			if strings.Contains(strings.ToLower(parrafo[1]), p.palabra) && !slices.Contains(partes, p.parte) {
+			if strings.Contains(texto, p.palabra) && !slices.Contains(partes, p.parte) {
 				partes = append(partes, p.parte)
 			}
 		}

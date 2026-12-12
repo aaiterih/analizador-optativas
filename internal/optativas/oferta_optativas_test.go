@@ -57,3 +57,16 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 		})
 	}
 }
+
+func TestOptativasDeContinuaSinMinimos(t *testing.T) {
+	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
+		"00000AA": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>40%</p><td><p>Prácticas</p></td><td><p>60%</p><p>No se exigen mínimos en prácticas.</p>",
+	})
+	if err != nil {
+		t.Fatalf("NewOfertaOptativas() = %v", err)
+	}
+
+	if obtenido := oferta.OptativasDeContinua()["00000AA"]; obtenido != SoloContinua {
+		t.Errorf("OptativasDeContinua() = %v, se esperaba %v", obtenido, SoloContinua)
+	}
+}
