@@ -11,6 +11,7 @@ import (
 var (
 	filaDePonderacion = regexp.MustCompile(`<td>\s*<p>([^<]+)</p>\s*</td>\s*<td>\s*<p>([\d.]+)%</p>`)
 	parrafoConMinimos = regexp.MustCompile(`<p>([^<]*mínimos[^<]*)</p>`)
+	negacion          = regexp.MustCompile(`\b(no|sin)\b`)
 )
 
 var partesPorPalabra = []struct {
@@ -69,13 +70,15 @@ func parteNombrada(actividad string) (TipoEvaluacion, bool) {
 func partesConMinimos(ordinaria string) []TipoEvaluacion {
 	var partes []TipoEvaluacion
 	for _, parrafo := range parrafoConMinimos.FindAllStringSubmatch(ordinaria, -1) {
-		texto := strings.ToLower(parrafo[1])
-		if strings.Contains(texto, "no se exigen") {
-			continue
-		}
-		for _, p := range partesPorPalabra {
-			if strings.Contains(texto, p.palabra) && !slices.Contains(partes, p.parte) {
-				partes = append(partes, p.parte)
+		for _, frase := range strings.Split(strings.ToLower(parrafo[1]), ".") {
+			antes, _, hayMinimos := strings.Cut(frase, "mínimos")
+			if !hayMinimos || negacion.MatchString(antes) {
+				continue
+			}
+			for _, p := range partesPorPalabra {
+				if strings.Contains(frase, p.palabra) && !slices.Contains(partes, p.parte) {
+					partes = append(partes, p.parte)
+				}
 			}
 		}
 	}

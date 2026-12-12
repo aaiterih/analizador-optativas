@@ -60,14 +60,25 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 }
 
 func TestOptativasDeContinuaSinMinimos(t *testing.T) {
-	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
-		"00000AA": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>40%</p><td><p>Prácticas</p></td><td><p>60%</p><p>No se exigen mínimos en prácticas.</p>",
-	})
-	if err != nil {
-		t.Fatalf("NewOfertaOptativas() = %v", err)
+	frases := []string{
+		"No se exigen mínimos en prácticas.",
+		"No hay mínimos en prácticas.",
+		"Las prácticas no tienen mínimos.",
+		"Sin mínimos en prácticas.",
 	}
 
-	if obtenido := oferta.OptativasDeContinua()["00000AA"]; obtenido != SoloContinua {
-		t.Errorf("OptativasDeContinua() = %v, se esperaba %v", obtenido, SoloContinua)
+	for _, frase := range frases {
+		t.Run(frase, func(t *testing.T) {
+			oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
+				"00000AA": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>40%</p><td><p>Prácticas</p></td><td><p>60%</p><p>" + frase + "</p>",
+			})
+			if err != nil {
+				t.Fatalf("NewOfertaOptativas() = %v", err)
+			}
+
+			if obtenido := oferta.OptativasDeContinua()["00000AA"]; obtenido != SoloContinua {
+				t.Errorf("OptativasDeContinua() = %v, se esperaba %v", obtenido, SoloContinua)
+			}
+		})
 	}
 }
