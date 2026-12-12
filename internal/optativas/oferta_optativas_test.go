@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 )
 
@@ -40,9 +41,10 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 		guia     string
 		esperado error
 	}{
-		"actividad desconocida": {"Evaluación ordinaria<td><p>Examen oral</p></td><td><p>100%</p>", ActividadDesconocidaError{Actividad: "Examen oral"}},
-		"no suman 100":          {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>80%</p>", PorcentajesNoSuman100Error{Suma: 80}},
-		"sin evaluación":        {"", PorcentajesNoSuman100Error{Suma: 0}},
+		"actividad desconocida":  {"Evaluación ordinaria<td><p>Examen oral</p></td><td><p>100%</p>", ActividadDesconocidaError{Actividad: "Examen oral"}},
+		"no suman 100":           {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>80%</p>", PorcentajesNoSuman100Error{Suma: 80}},
+		"sin evaluación":         {"", PorcentajesNoSuman100Error{Suma: 0}},
+		"porcentaje mal escrito": {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>1.2.3%</p>", strconv.ErrSyntax},
 	}
 
 	for nombre, caso := range casos {
