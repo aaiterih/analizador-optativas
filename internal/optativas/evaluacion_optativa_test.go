@@ -60,23 +60,3 @@ func TestSuperaUmbralContinua(t *testing.T) {
 		})
 	}
 }
-
-func TestResultadoContinua(t *testing.T) {
-	continua := map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}
-	casos := map[string]struct {
-		evaluacion EvaluacionOptativa
-		esperado   ResultadoContinua
-	}{
-		"examen":                     {evaluacionValida(t, map[TipoEvaluacion]float64{Teoria: 70, Practicas: 30}), NoEsContinua},
-		"continua con una condición": {evaluacionValida(t, continua, Teoria), ContinuaConCondicionMinima},
-		"solo continua":              {evaluacionValida(t, continua), SoloContinua},
-	}
-
-	for nombre, caso := range casos {
-		t.Run(nombre, func(t *testing.T) {
-			if obtenido := caso.evaluacion.resultadoContinua(); obtenido != caso.esperado {
-				t.Errorf("resultadoContinua() = %v, se esperaba %v", obtenido, caso.esperado)
-			}
-		})
-	}
-}

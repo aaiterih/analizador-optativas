@@ -22,6 +22,7 @@ func TestOptativasDeContinua(t *testing.T) {
 	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
 		"29611FC": guia(t, "29611FC"),
 		"29611AB": guia(t, "29611AB"),
+		"296113F": guia(t, "296113F"),
 	})
 	if err != nil {
 		t.Fatalf("NewOfertaOptativas() = %v", err)
