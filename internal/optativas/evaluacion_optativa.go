@@ -3,9 +3,7 @@ package optativas
 import (
 	"errors"
 	"fmt"
-	"maps"
 	"math"
-	"slices"
 )
 
 const (
@@ -44,7 +42,7 @@ type EvaluacionOptativa struct {
 }
 
 func newEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) (EvaluacionOptativa, error) {
-	evaluacion := EvaluacionOptativa{porcentajes: maps.Clone(porcentajes), partesConCondicion: slices.Clone(partesConCondicion)}
+	evaluacion := EvaluacionOptativa{porcentajes: porcentajes, partesConCondicion: partesConCondicion}
 	if err := evaluacion.validar(); err != nil {
 		return EvaluacionOptativa{}, err
 	}

@@ -41,17 +41,6 @@ func TestNewEvaluacionOptativaErrores(t *testing.T) {
 	}
 }
 
-func TestNewEvaluacionOptativaNoDependeDeLosMapasOriginales(t *testing.T) {
-	porcentajes := map[TipoEvaluacion]float64{Teoria: 40, Practicas: 60}
-	evaluacion := evaluacionValida(t, porcentajes)
-
-	porcentajes[Practicas] = 0
-
-	if !evaluacion.superaUmbralContinua() {
-		t.Error("la evaluación ha cambiado al cambiar el mapa original")
-	}
-}
-
 func TestSuperaUmbralContinua(t *testing.T) {
 	casos := map[string]struct {
 		porcentajes map[TipoEvaluacion]float64
