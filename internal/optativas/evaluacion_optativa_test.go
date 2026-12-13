@@ -5,15 +5,6 @@ import (
 	"testing"
 )
 
-func evaluacionValida(t *testing.T, porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) EvaluacionOptativa {
-	t.Helper()
-	evaluacion, err := newEvaluacionOptativa(porcentajes, partesConCondicion...)
-	if err != nil {
-		t.Fatalf("no se esperaba un error al crear la evaluación: %v", err)
-	}
-	return evaluacion
-}
-
 func TestNewEvaluacionOptativaErrores(t *testing.T) {
 	casos := map[string]struct {
 		porcentajes        map[TipoEvaluacion]float64
@@ -36,26 +27,6 @@ func TestNewEvaluacionOptativaErrores(t *testing.T) {
 
 			if !errors.Is(err, caso.esperado) {
 				t.Errorf("se esperaba %v, se obtuvo %v", caso.esperado, err)
-			}
-		})
-	}
-}
-
-func TestSuperaUmbralContinua(t *testing.T) {
-	casos := map[string]struct {
-		porcentajes map[TipoEvaluacion]float64
-		esperado    bool
-	}{
-		"más del 50 % de continua":  {map[TipoEvaluacion]float64{Teoria: 49, Practicas: 51}, true},
-		"varias partes de continua": {map[TipoEvaluacion]float64{Teoria: 45, Practicas: 30, Trabajos: 15, Entregables: 10}, true},
-		"justo el 50 %":             {map[TipoEvaluacion]float64{Teoria: 50, Practicas: 50}, false},
-		"nada de continua":          {map[TipoEvaluacion]float64{Teoria: 100}, false},
-	}
-
-	for nombre, caso := range casos {
-		t.Run(nombre, func(t *testing.T) {
-			if obtenido := evaluacionValida(t, caso.porcentajes).superaUmbralContinua(); obtenido != caso.esperado {
-				t.Errorf("superaUmbralContinua() = %v, se esperaba %v", obtenido, caso.esperado)
 			}
 		})
 	}

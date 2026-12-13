@@ -81,13 +81,9 @@ func (e EvaluacionOptativa) porcentajeDe(cuenta func(TipoEvaluacion) bool) float
 	return total
 }
 
-func (e EvaluacionOptativa) superaUmbralContinua() bool {
-	return e.porcentajeDe(TipoEvaluacion.esContinua) > umbralEvaluacionContinua
-}
-
 func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
 	switch {
-	case !e.superaUmbralContinua():
+	case e.porcentajeDe(TipoEvaluacion.esContinua) <= umbralEvaluacionContinua:
 		return NoEsContinua
 	case len(e.partesConCondicion) > 0:
 		return ContinuaConCondicionMinima
