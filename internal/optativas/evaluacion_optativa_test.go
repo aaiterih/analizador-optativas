@@ -23,6 +23,7 @@ func TestNewEvaluacionOptativaErrores(t *testing.T) {
 
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
+			t.Parallel()
 			_, err := newEvaluacionOptativa(caso.porcentajes, caso.partesConCondicion...)
 
 			if !errors.Is(err, caso.esperado) {
