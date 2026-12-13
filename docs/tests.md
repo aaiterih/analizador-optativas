@@ -15,13 +15,12 @@ He buscado en la sección "Testing Frameworks" de [awesome-go](https://github.co
 
 - Sin biblioteca: `if !errors.Is(err, esperado) { t.Errorf(...) }`.
 - Funciones de aserción, a las que se pasa lo obtenido y lo esperado, y comparan y marcan el fallo (`assert.ErrorIs(t, err, esperado)`): [testify `assert`](https://github.com/stretchr/testify), [gotest.tools `assert`](https://github.com/gotestyourself/gotest.tools), [is](https://github.com/matryer/is), [be](https://github.com/earthboundkid/be), [go-testdeep](https://github.com/maxatome/go-testdeep), [assert](https://github.com/go-playground/assert), [should](https://github.com/Kairum-Labs/should), [trial](https://github.com/jgroeneveld/trial), [Tt](https://github.com/vcaesar/tt), [testza](https://github.com/MarvinJWendt/testza) y [got](https://github.com/ysmood/got).
-- Matchers, estilo BDD: la comprobación se construye combinando piezas que se leen como una frase (`Expect(err).To(MatchError(esperado))`):
+- Matchers, estilo BDD: la comprobación se construye combinando piezas que se leen como una frase (`Expect(err).To(MatchError(esperado))`): [gomega](https://github.com/onsi/gomega), [gocrest](https://github.com/corbym/gocrest), [go-testpredicate](https://github.com/maargenton/go-testpredicate) y [Hamcrest](https://github.com/rdrdr/hamcrest).
 - [go-cmp](https://github.com/google/go-cmp) no la cuento: según su [README](https://github.com/google/go-cmp#readme) es un paquete para comparar si dos valores son iguales, una alternativa a `reflect.DeepEqual`, pero no marca el test como fallido. Con ella seguiría haciendo falta el `if` y el `t.Errorf`, igual que sin biblioteca.
-[gomega](https://github.com/onsi/gomega), [gocrest](https://github.com/corbym/gocrest), [go-testpredicate](https://github.com/maargenton/go-testpredicate) y [Hamcrest](https://github.com/rdrdr/hamcrest).
 
 ### Pruebas
 
-El test es el mismo para todas: una evaluación con Teoría 110 y Prácticas −30, que da tres errores a la vez (dos porcentajes fuera de rango y la suma de 80), y compruebo que entre ellos está `PorcentajesNoSuman100Error{Suma: 80}`. Lo pruebo fuera del repositorio, en una carpeta temporal con una copia de mi modelo para cada opción.
+El test es el mismo para todas, uso el caso "porcentaje negativo" de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) (Teoría 110 y Prácticas −10) y bajo Prácticas a −30 para que los porcentajes tampoco sumen 100. Así la evaluación da tres errores a la vez (dos porcentajes fuera de rango y la suma de 80), y compruebo que entre ellos está `PorcentajesNoSuman100Error{Suma: 80}`. Lo pruebo fuera del repositorio, en una carpeta temporal con una copia de mi modelo para cada opción.
 
 **Criterio 1.** Lanzo `go test` en la copia de cada opción:
 
