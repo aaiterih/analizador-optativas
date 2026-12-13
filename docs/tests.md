@@ -115,7 +115,7 @@ Paso el test de errores de `newEvaluacionOptativa` (4 casos) a cada marco, inten
 
 ### Opciones
 
-Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuáles fallan. Go trae `go test`, y Ginkgo tiene la suya, `ginkgo`. [gotest](https://github.com/rakyll/gotest) y [gotestsum](https://github.com/gotestyourself/gotestsum) no los cuento: por debajo ejecutan `go test` y lo único que cambian es cómo se ve la salida. `goconvey` tampoco, porque no lanza los tests desde la terminal: abre una web donde se ven los resultados.
+Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuáles fallan. Go trae `go test`, y Ginkgo tiene la suya, `ginkgo`. [gotest](https://github.com/rakyll/gotest) y [gotestsum](https://github.com/gotestyourself/gotestsum) no los cuento: por debajo ejecutan `go test` y cambian cómo se ve la salida, pero quien lanza los tests sigue siendo `go test`. Tampoco cuento la orden `goconvey`, porque no lanza los tests desde la terminal: abre una web donde se ven los resultados. Los tests de GoConvey se lanzan con `go test`, como en el marco de test.
 
 - [`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages)
 - [`ginkgo`](https://onsi.github.io/ginkgo/)
