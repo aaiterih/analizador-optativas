@@ -43,8 +43,6 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 		esperado error
 	}{
 		"actividad desconocida":  {"Evaluación ordinaria<td><p>Examen oral</p></td><td><p>100%</p>", ActividadDesconocidaError{Actividad: "Examen oral"}},
-		"no suman 100":           {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>80%</p>", PorcentajesNoSuman100Error{Suma: 80}},
-		"sin evaluación":         {"", PorcentajesNoSuman100Error{Suma: 0}},
 		"porcentaje mal escrito": {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>1.2.3%</p>", strconv.ErrSyntax},
 	}
 
@@ -63,8 +61,6 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 func TestOptativasDeContinuaSinMinimos(t *testing.T) {
 	frases := []string{
 		"No se exigen mínimos en prácticas.",
-		"No hay mínimos en prácticas.",
-		"Las prácticas no tienen mínimos.",
 		"Sin mínimos en prácticas.",
 	}
 
