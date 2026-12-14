@@ -114,7 +114,7 @@ Después mido con hyperfine el tiempo de los ocho que van en paralelo, ya sin la
 
 ### Opciones
 
-Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuáles fallan. Go trae `go test`, y Ginkgo tiene la suya, `ginkgo`. [gotest](https://github.com/rakyll/gotest) y [gotestsum](https://github.com/gotestyourself/gotestsum) no los cuento: por debajo ejecutan `go test` y cambian cómo se ve la salida, pero quien lanza los tests sigue siendo `go test`. Tampoco cuento la orden `goconvey`, porque no lanza los tests desde la terminal: abre una web donde se ven los resultados. Los tests de GoConvey se lanzan con `go test`, como en el marco de test.
+Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuáles fallan. Go trae `go test`, y Ginkgo tiene la suya, `ginkgo`.
 
 - [`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages)
 - [`ginkgo`](https://onsi.github.io/ginkgo/)
@@ -125,8 +125,8 @@ Lanzo cada uno sobre una copia del repositorio sin permisos de escritura (`chmod
 
 ![Runners con el repositorio en solo lectura](img/solo-lectura.png)
 
-- `go test` compila en la caché de Go (`GOCACHE`), fuera del repositorio, y pasa los tests.
-- `ginkgo` copia el binario de los tests en la carpeta del paquete y falla con `permission denied`. `--output-dir` solo cambia dónde van los informes, así que no lo evita:
+- `go test` compila en una carpeta temporal y en la caché de Go (`GOCACHE`), fuera del repositorio, y pasa los tests.
+- `ginkgo` copia el binario de los tests en la carpeta del paquete y falla con `permission denied`. `--output-dir` solo cambia dónde van los informes y los ficheros de cobertura, no el binario, así que no lo evita:
 
   ![Ginkgo con --output-dir en solo lectura](img/runner-ginkgo.png)
 
