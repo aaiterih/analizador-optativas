@@ -23,6 +23,7 @@ func TestOptativasDeContinua(t *testing.T) {
 		"29611FC": guia(t, "29611FC"),
 		"29611AB": guia(t, "29611AB"),
 		"296113F": guia(t, "296113F"),
+		"296113J": guia(t, "296113J"),
 	})
 	if err != nil {
 		t.Fatalf("NewOfertaOptativas() = %v", err)
@@ -30,6 +31,7 @@ func TestOptativasDeContinua(t *testing.T) {
 	esperado := map[CodigoAsignatura]ResultadoContinua{
 		"29611FC": SoloContinua,
 		"29611AB": ContinuaConCondicionMinima,
+		"296113J": SoloContinua,
 	}
 
 	if obtenido := oferta.OptativasDeContinua(); !maps.Equal(obtenido, esperado) {
