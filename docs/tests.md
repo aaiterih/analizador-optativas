@@ -4,54 +4,51 @@
 
 ### Criterios
 
-Se aplican en orden: el primero deja fuera a las que no lo cumplen y el segundo decide entre las que quedan.
-
-1. **Que compruebe el error con su dato aunque venga junto a otros.** Si una guía se lee mal o sus porcentajes no cuadran, la evaluación se rechaza y el error dice qué falla; si no, se daría a David una respuesta equivocada sin que nadie lo note. Al crear una evaluación, todos los fallos se devuelven a la vez con `errors.Join`, y cada error lleva el dato que lo causa, por ejemplo `PorcentajesNoSuman100Error{Suma: 80}`. La biblioteca tiene que poder comprobar que ese error, con esa suma, está entre los devueltos.
-2. **Lo que tarda `go test`**, que es la F (*Fast*) de F.I.R.S.T.: los tests se lanzan cada vez que cambio el código, así que si una biblioteca los hace más lentos, ese tiempo se pierde en cada ejecución. Mido `go test -count=1`, para que no use la caché y ejecute los tests cada vez, con [hyperfine](https://github.com/sharkdp/hyperfine) (`--warmup 3 --runs 30`). Si los tiempos se solapan al sumar o restar la desviación, lo doy por empate.
+Lo que tarda `go test` en compilar y ejecutar los tests, porque como voy a estar cambiando el código, si tuviera bibliotecas que me lo ejecuten más lento estaría perdiendo el tiempo, así que cuanto menos tiempo tarde mejor. Lo mido con [hyperfine](https://github.com/sharkdp/hyperfine), lanzando `go test -count=1` 30 veces después de 3 de calentamiento (`--warmup 3 --runs 30`), y si los tiempos de dos se solapan con la desviación, cuento que empatan.
 
 ### Opciones
 
-He buscado en la sección "Testing Frameworks" de [awesome-go](https://github.com/avelino/awesome-go#testing-frameworks). Mis tests llaman a funciones del modelo y miran qué devuelven, así que solo me interesan las bibliotecas que sirven para eso. Las que están pensadas para probar APIs HTTP o JSON, como [baloo](https://github.com/h2non/baloo) o [jsonassert](https://github.com/kinbiko/jsonassert), las dejo fuera. También tengo en cuenta no usar ninguna, porque me pregunté si de verdad alguna aporta algo frente a lo que ya hago: un `if` que, si algo no cuadra, avisa con `t.Errorf`. Es lo que recomienda la [wiki de Go](https://go.dev/wiki/TestComments#assert-libraries). Las agrupo por estilo, porque cada uno escribe la misma comprobación de forma distinta:
+He buscado en la sección "Testing Frameworks" de [awesome-go](https://github.com/avelino/awesome-go#testing-frameworks). En esa sección hay herramientas para otros tipos de test, así que como mis tests llaman a funciones del modelo y miran qué devuelven, solo me interesan las bibliotecas que sirven para eso. Las que están pensadas para probar APIs HTTP o JSON, como [baloo](https://github.com/h2non/baloo) o [jsonassert](https://github.com/kinbiko/jsonassert), las dejo fuera. También [go-cmp](https://github.com/google/go-cmp), porque solo dice si dos valores son iguales y no marca el test como fallido, así que seguiría necesitando el `if` con `t.Errorf`. También tengo en cuenta no usar ninguna, que es lo que literalmente recomienda la [wiki de Go](https://go.dev/wiki/TestComments#assert-libraries), porque paran el test antes de tiempo o no dicen lo que sí ha salido bien. 
 
-- Sin biblioteca: `if !errors.Is(err, esperado) { t.Errorf(...) }`.
-- Funciones de aserción, a las que se pasa lo obtenido y lo esperado, y comparan y marcan el fallo (`assert.ErrorIs(t, err, esperado)`): [testify `assert`](https://github.com/stretchr/testify), [gotest.tools `assert`](https://github.com/gotestyourself/gotest.tools), [is](https://github.com/matryer/is), [be](https://github.com/earthboundkid/be), [go-testdeep](https://github.com/maxatome/go-testdeep), [assert](https://github.com/go-playground/assert), [should](https://github.com/Kairum-Labs/should), [trial](https://github.com/jgroeneveld/trial), [Tt](https://github.com/vcaesar/tt), [testza](https://github.com/MarvinJWendt/testza) y [got](https://github.com/ysmood/got).
-- Matchers, estilo BDD: la comprobación se construye combinando piezas que se leen como una frase (`Expect(err).To(MatchError(esperado))`): [gomega](https://github.com/onsi/gomega), [gocrest](https://github.com/corbym/gocrest), [go-testpredicate](https://github.com/maargenton/go-testpredicate) y [Hamcrest](https://github.com/rdrdr/hamcrest).
-- [go-cmp](https://github.com/google/go-cmp) no la cuento: según su [README](https://github.com/google/go-cmp#readme) es un paquete para comparar si dos valores son iguales, una alternativa a `reflect.DeepEqual`, pero no marca el test como fallido. Con ella seguiría haciendo falta el `if` y el `t.Errorf`, igual que sin biblioteca.
+- Sin biblioteca: si el error esperado no está entre los que ha devuelto la función, el test falla y dice qué esperaba y qué obtuvo `if !errors.Is(err, esperado) { t.Errorf(...) }`.
+- Bibliotecas de aserciones: [testify `assert`](https://github.com/stretchr/testify), [gotest.tools `assert`](https://github.com/gotestyourself/gotest.tools), [is](https://github.com/matryer/is), [be](https://github.com/earthboundkid/be), [go-testdeep](https://github.com/maxatome/go-testdeep), [assert](https://github.com/go-playground/assert), [should](https://github.com/Kairum-Labs/should), [trial](https://github.com/jgroeneveld/trial), [Tt](https://github.com/vcaesar/tt), [testza](https://github.com/MarvinJWendt/testza), [got](https://github.com/ysmood/got), [gomega](https://github.com/onsi/gomega), [gocrest](https://github.com/corbym/gocrest), [go-testpredicate](https://github.com/maargenton/go-testpredicate) y [Hamcrest](https://github.com/rdrdr/hamcrest).
 
 ### Pruebas
 
-El test es el mismo para todas, uso el caso "porcentaje negativo" de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) (Teoría 110 y Prácticas −10) y bajo Prácticas a −30 para que los porcentajes tampoco sumen 100. Así la evaluación da tres errores a la vez (dos porcentajes fuera de rango y la suma de 80), y compruebo que entre ellos está `PorcentajesNoSuman100Error{Suma: 80}`. Lo pruebo fuera del repositorio, en una carpeta temporal con una copia de mi modelo para cada opción.
+En estas pruebas uso el caso de "porcentaje negativo" de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) (Teoría 110 y Prácticas −10). Lo he probado en un directorio temporal con una copia de mi modelo.
 
-**Criterio 1.** Lanzo `go test` en la copia de cada opción:
+Antes de medir el tiempo, lanzo `go test` en la copia de cada opción para ver cuáles funcionan con mi test:
 
-![Criterio 1 con cada opción](img/aserciones-criterio1.png)
+![go test con cada opción](img/aserciones-go-test.png)
 
-- Pasan estándar, testify, gotest.tools, be, go-testdeep, should, testza, got, gomega y go-testpredicate: todas buscan el error con `errors.Is`, que mira dentro del `errors.Join`.
-- is, assert (go-playground), trial y Tt fallan: comparan el error entero, con los tres juntos, con uno solo, así que nunca son iguales.
-- gocrest falla con un `panic` de `reflect`: compara los valores por reflexión y no sabe tratar el error unido. En la captura anterior no se ve el `panic`, así que lo enseño aparte:
+Con mi test pasan: sin biblioteca, testify, gotest.tools, be, go-testdeep, should, testza, got, gomega y go-testpredicate ya que todas buscan el error con `errors.Is`, que mira dentro del `errors.Join`.
 
-  ![gocrest falla con un panic](img/gocrest-panic.png)
+is, assert (go-playground), trial y Tt fallan porque comparan el error entero con uno solo. Como el error lleva los dos juntos, nunca son iguales.
 
-- Hamcrest no compila: es de antes de Go 1 y usa funciones que ya no existen, como `reflect.Typeof`.
+gocrest falla con un `panic` de `reflect`. Compara los valores con `reflect.DeepEqual` y ve que no son iguales. Luego intenta enseñar en qué se diferencian campo a campo, como si lo que recibe fuera un struct igual que el esperado. Pero `errors.Join` devuelve un puntero, y `reflect` no deja sacar campos de un puntero. En la captura anterior no se ve, así que lo enseño aparte:
 
-**Criterio 2.** Mido con hyperfine las diez que cumplen el criterio 1:
+![gocrest falla con un panic](img/gocrest-panic.png)
 
-![Tiempo de cada opción](img/aserciones-criterio2.png)
+Hamcrest no compila porque es de antes de Go 1 y usa funciones que ya no existen, como `reflect.Typeof`.
 
-- Sin biblioteca: 210,1 ms ± 10,4
-- should: 213,2 ms ± 7,6
-- be: 213,4 ms ± 7,6
-- go-testpredicate: 230,0 ms ± 7,6
-- go-testdeep: 258,3 ms ± 9,7
-- gotest.tools: 264,6 ms ± 8,8
-- testza: 290,1 ms ± 12,4
-- testify: 378,1 ms ± 12,4
-- got: 396,1 ms ± 13,8
-- gomega: 410,5 ms ± 11,7
+Mido el tiempo con hyperfine de las diez que funcionan:
+
+![Tiempo de cada opción](img/aserciones-10.png)
+
+- Sin biblioteca: 197,4 ms ± 5,9
+- be: 199,8 ms ± 4,0
+- go-testpredicate: 204,8 ms ± 7,2
+- should: 206,4 ms ± 8,3
+- go-testdeep: 252,9 ms ± 7,9
+- gotest.tools: 255,8 ms ± 8,4
+- testza: 274,9 ms ± 5,7
+- testify: 365,0 ms ± 8,3
+- got: 375,3 ms ± 8,2
+- gomega: 394,1 ms ± 9,8
 
 ### Decisión
 
-No usar biblioteca, should y be empatan: sus tiempos se solapan con la desviación. Las demás tardan más incluso contando la desviación. [`should.BeErrorIs`](https://github.com/Kairum-Labs/should/blob/main/assert/assertions.go) y [`be.ErrorIs`](https://github.com/earthboundkid/be/blob/main/error.go#L9-L14) hacen lo mismo que `errors.Is`, que es lo que usan por dentro, así que añadir una no aporta nada. No uso biblioteca de aserciones.
+Elijo no usar ninguna biblioteca. Sin biblioteca, should, be y go-testpredicate son las más rápidas y empatan entre ellas. Entre las cuatro me quedo con el estilo de Go, el `if` con `t.Errorf` que recomienda la wiki de Go, en vez de las funciones de aserción de be y should o los predicados de go-testpredicate.
 
 ## Marco de test
 
