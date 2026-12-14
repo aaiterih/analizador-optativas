@@ -54,40 +54,42 @@ Elijo no usar ninguna biblioteca. Sin biblioteca, should, be y go-testpredicate 
 
 ### Criterios
 
-1. **Que pueda lanzar los casos en paralelo** (la I de F.I.R.S.T.): si los casos pasan en paralelo, ninguno depende de otro. El que no lo permita queda fuera.
-2. **Lo que tarda `go test`**, medido igual que en las aserciones.
+1. **Que pueda lanzar los casos en paralelo** (la I de F.I.R.S.T.): si un caso depende de otro es más fácil que falle cuando van a la vez. El que no lo permita queda fuera.
+2. **Lo que tarda `go test`**, medido igual que en las aserciones, elegiré el más rápido.
 
 ### Opciones
 
-Vuelvo a awesome-go, pero ahora busco lo que organiza los tests: agrupar casos con un nombre, escribirlos en estilo BDD o preparar algo antes de cada test. Y comparo con lo que ya trae Go, el paquete `testing`:
+Vuelvo a awesome-go, pero ahora busco lo que organiza los tests: agrupar casos con un nombre, escribirlos en estilo BDD o preparar algo antes de cada test:
 
-- Tablas de casos con `t.Run`: [`testing`](https://pkg.go.dev/testing).
-- BDD, en el que el test se escribe como una descripción de lo que debe pasar: [Ginkgo](https://github.com/onsi/ginkgo), [goblin](https://github.com/franela/goblin), [gospecify](https://github.com/stesla/gospecify) y [testcase](https://github.com/adamluzsi/testcase) con `Describe`/`It` o parecidos; [GoConvey](https://github.com/smartystreets/goconvey) con `Convey`/`So`; [gogiven](https://github.com/corbym/gogiven) con `Given`/`When`/`Then`; [biff](https://github.com/fulldump/biff) con alternativas anidadas, y [godog](https://github.com/cucumber/godog) con escenarios en un fichero `.feature`.
-- Suites con preparación antes y después: [`suite` de testify](https://github.com/stretchr/testify#suite-package), [gocheck](https://github.com/go-check/check), [gosuite](https://github.com/pavlo/gosuite), [Testo](https://github.com/ozontech/testo) y [axiom](https://github.com/Nikita-Filonov/axiom).
+- Lo que trae Go: [`testing`](https://pkg.go.dev/testing).
+- BDD, donde el test se escribe como una descripción de lo que debe pasar (por ejemplo `Describe`/`It` o `Given`/`When`/`Then`): [Ginkgo](https://github.com/onsi/ginkgo), [goblin](https://github.com/franela/goblin), [gospecify](https://github.com/stesla/gospecify), [testcase](https://github.com/adamluzsi/testcase), [GoConvey](https://github.com/smartystreets/goconvey), [gogiven](https://github.com/corbym/gogiven), [biff](https://github.com/fulldump/biff) y [godog](https://github.com/cucumber/godog).
+- Suites, que preparan lo que necesita cada test antes de lanzarlo y lo limpian después: [`suite` de testify](https://github.com/stretchr/testify#suite-package), [gocheck](https://github.com/go-check/check), [gosuite](https://github.com/pavlo/gosuite), [Testo](https://github.com/ozontech/testo) y [axiom](https://github.com/Nikita-Filonov/axiom).
 
-No pruebo [gherkingen](https://github.com/hedhyw/gherkingen), porque no lanza los tests: genera código de `testing` a partir de un `.feature`. Tampoco [fixenv](https://github.com/rekby/fixenv), que es una biblioteca de fixtures para usar dentro de los tests de `testing`.
+No pruebo [gherkingen](https://github.com/hedhyw/gherkingen) porque no lanza los tests, solo genera código de `testing` a partir de un `.feature`. Tampoco [fixenv](https://github.com/rekby/fixenv), que es una biblioteca de fixtures para usar dentro de los tests de `testing`.
 
 ### Pruebas
 
-Paso el test de errores de `newEvaluacionOptativa` (4 casos) a cada marco, intentando lanzar los casos en paralelo. Para ver si lo consigue, en esta prueba cada caso espera 1 segundo: si van en paralelo, el test tarda 1 s; si van de uno en uno, 4 s.
+Paso 4 casos de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) a cada marco, intentando lanzar los casos en paralelo. Para ver si lo consigue, en esta prueba cada caso espera 1 segundo cuando pongo `ESPERA=1`. Si van en paralelo, el test tarda 1 s, y si van de uno en uno, 4 s.
 
-**Criterio 1.** Lanzo cada uno con `go test`:
+Primero miro si pueden lanzar los casos en paralelo con `go test`:
 
 ![Paralelo con go test en cada marco](img/marcos-paralelo.png)
 
-- Lo permiten `testing`, testcase, Testo y axiom, con su forma propia de marcar los casos como paralelos; GoConvey, gogiven y gosuite, metiendo cada caso en un `t.Run` con `t.Parallel()`; y godog, con la opción `Concurrency`. Todos tardan alrededor de 1 s.
-- La suite de testify no lo permite, como dice [su README](https://github.com/stretchr/testify#suite-package) ("The suite package does not support parallel tests"): 4,046 s aunque se llame a `Parallel()`.
-- goblin, gocheck y biff no tienen forma de lanzar los casos en paralelo: unos 4 s.
-- Ginkgo con `go test` los lanza de uno en uno (4,031 s). Solo van en paralelo con su propia orden, `ginkgo -p`, que tarda 1,85 s:
+`testing`, testcase, Testo, axiom, GoConvey, gogiven, gosuite y godog lanzan los casos en paralelo y tardan alrededor de 1 s.
 
-  ![Ginkgo en paralelo con su orden](img/ginkgo-paralelo.png)
+La suite de testify no lo permite, como dice [su README](https://github.com/stretchr/testify#suite-package) ("The suite package does not support parallel tests"). goblin, gocheck y biff tampoco. Todos tardan unos 4 s.
 
-  Pero esa orden no cumple el criterio del test runner (ver más abajo), porque falla con el repositorio en solo lectura, así que Ginkgo queda fuera.
-- gospecify no compila: tiene dos paquetes distintos en la misma carpeta.
+Ginkgo con `go test` los lanza de uno en uno. Solo van en paralelo con su propia orden, `ginkgo -p`:
 
-  ![gospecify no compila](img/gospecify.png)
+![Ginkgo en paralelo con su orden](img/ginkgo-paralelo.png)
 
-**Criterio 2.** Mido con hyperfine los ocho que cumplen el criterio 1, ya sin la espera:
+Pero la orden `ginkgo` falla con el repositorio en solo lectura, que es el criterio del test runner (ver más abajo), así que Ginkgo queda fuera.
+
+gospecify no compila porque tiene dos paquetes distintos en la misma carpeta:
+
+![gospecify no compila](img/gospecify.png)
+
+Después mido con hyperfine el tiempo de los ocho que van en paralelo, ya sin la espera:
 
 ![Tiempo de los marcos que van en paralelo](img/marcos-tiempo.png)
 
@@ -102,7 +104,7 @@ Paso el test de errores de `newEvaluacionOptativa` (4 casos) a cada marco, inten
 
 ### Decisión
 
-`testing` es el más rápido y sin empate: llega como mucho a 221,2 ms y el siguiente, GoConvey, no baja de 225,8 ms. Uso `testing`.
+`testing` es el más rápido y sin empate: llega como mucho a 221,2 ms y ningún otro baja de 225,2 ms (gosuite). Uso `testing`.
 
 ## Test runner
 
