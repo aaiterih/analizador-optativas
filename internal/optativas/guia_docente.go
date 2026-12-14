@@ -3,7 +3,6 @@ package optativas
 import (
 	"fmt"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -49,7 +48,7 @@ func evaluacionDeLaGuia(guia string) (EvaluacionOptativa, error) {
 		}
 		porcentajes[parte] += porcentaje
 	}
-	return newEvaluacionOptativa(porcentajes, partesConMinimos(ordinaria)...)
+	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria))
 }
 
 func evaluacionOrdinaria(guia string) string {
@@ -67,8 +66,8 @@ func parteNombrada(actividad string) (TipoEvaluacion, bool) {
 	return "", false
 }
 
-func partesConMinimos(ordinaria string) []TipoEvaluacion {
-	var partes []TipoEvaluacion
+func condicionesMinimas(ordinaria string) map[TipoEvaluacion]CondicionMinima {
+	condiciones := make(map[TipoEvaluacion]CondicionMinima)
 	for _, parrafo := range parrafoConMinimos.FindAllStringSubmatch(ordinaria, -1) {
 		for _, frase := range strings.Split(strings.ToLower(parrafo[1]), ".") {
 			antes, _, hayMinimos := strings.Cut(frase, "mínimos")
@@ -76,11 +75,11 @@ func partesConMinimos(ordinaria string) []TipoEvaluacion {
 				continue
 			}
 			for _, p := range partesPorPalabra {
-				if strings.Contains(frase, p.palabra) && !slices.Contains(partes, p.parte) {
-					partes = append(partes, p.parte)
+				if strings.Contains(frase, p.palabra) {
+					condiciones[p.parte] = CondicionMinima{tipo: AprobarParte}
 				}
 			}
 		}
 	}
-	return partes
+	return condiciones
 }

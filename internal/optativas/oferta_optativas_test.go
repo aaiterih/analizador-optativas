@@ -19,7 +19,7 @@ func guia(t *testing.T, codigo CodigoAsignatura) string {
 }
 
 func TestOptativasDeContinua(t *testing.T) {
-	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
+	oferta, err := NewOfertaOptativas("2026/2027", map[CodigoAsignatura]string{
 		"29611FC": guia(t, "29611FC"),
 		"29611AB": guia(t, "29611AB"),
 		"296113F": guia(t, "296113F"),
@@ -51,7 +51,7 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 	for nombre, caso := range casos {
 		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			_, err := NewOfertaOptativas(map[CodigoAsignatura]string{"00000AA": caso.guia})
+			_, err := NewOfertaOptativas("2026/2027", map[CodigoAsignatura]string{"00000AA": caso.guia})
 
 			if !errors.Is(err, caso.esperado) {
 				t.Errorf("NewOfertaOptativas() = %v, se esperaba %v", err, caso.esperado)
@@ -71,7 +71,7 @@ func TestOptativasDeContinuaSinMinimos(t *testing.T) {
 	for _, frase := range frases {
 		t.Run(frase, func(t *testing.T) {
 			t.Parallel()
-			oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
+			oferta, err := NewOfertaOptativas("2026/2027", map[CodigoAsignatura]string{
 				"00000AA": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>40%</p><td><p>Prácticas</p></td><td><p>60%</p><p>" + frase + "</p>",
 			})
 			if err != nil {

@@ -37,12 +37,12 @@ func (e CondicionSobreParteInexistenteError) Error() string {
 }
 
 type EvaluacionOptativa struct {
-	porcentajes        map[TipoEvaluacion]float64
-	partesConCondicion []TipoEvaluacion
+	porcentajes map[TipoEvaluacion]float64
+	condiciones map[TipoEvaluacion]CondicionMinima
 }
 
-func newEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, partesConCondicion ...TipoEvaluacion) (EvaluacionOptativa, error) {
-	evaluacion := EvaluacionOptativa{porcentajes: porcentajes, partesConCondicion: partesConCondicion}
+func newEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) (EvaluacionOptativa, error) {
+	evaluacion := EvaluacionOptativa{porcentajes: porcentajes, condiciones: condiciones}
 	if err := evaluacion.validar(); err != nil {
 		return EvaluacionOptativa{}, err
 	}
@@ -59,7 +59,7 @@ func (e EvaluacionOptativa) validar() error {
 	if suma := e.porcentajeDe(cualquierParte); math.Abs(suma-100) > toleranciaSuma {
 		errores = append(errores, PorcentajesNoSuman100Error{Suma: suma})
 	}
-	for _, parte := range e.partesConCondicion {
+	for parte := range e.condiciones {
 		if _, existe := e.porcentajes[parte]; !existe {
 			errores = append(errores, CondicionSobreParteInexistenteError{Parte: parte})
 		}
@@ -85,7 +85,7 @@ func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
 	switch {
 	case e.porcentajeDe(TipoEvaluacion.esContinua) <= umbralEvaluacionContinua:
 		return NoEsContinua
-	case len(e.partesConCondicion) > 0:
+	case len(e.condiciones) > 0:
 		return ContinuaConCondicionMinima
 	default:
 		return SoloContinua
