@@ -58,8 +58,9 @@ func evaluacionOrdinaria(guia string) string {
 }
 
 func parteNombrada(actividad string) (TipoEvaluacion, bool) {
+	actividad = strings.ToLower(actividad)
 	for _, p := range partesPorPalabra {
-		if strings.Contains(strings.ToLower(actividad), p.palabra) {
+		if strings.Contains(actividad, p.palabra) {
 			return p.parte, true
 		}
 	}
