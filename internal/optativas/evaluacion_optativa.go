@@ -56,7 +56,7 @@ func (e EvaluacionOptativa) validar() error {
 			errores = append(errores, PorcentajeFueraDeRangoError{Parte: parte, Porcentaje: porcentaje})
 		}
 	}
-	if suma := e.porcentajeDe(cualquierParte); math.Abs(suma-100) > toleranciaSuma {
+	if suma := e.suma(); math.Abs(suma-100) > toleranciaSuma {
 		errores = append(errores, PorcentajesNoSuman100Error{Suma: suma})
 	}
 	for parte := range e.condiciones {
@@ -67,14 +67,18 @@ func (e EvaluacionOptativa) validar() error {
 	return errors.Join(errores...)
 }
 
-func cualquierParte(TipoEvaluacion) bool {
-	return true
+func (e EvaluacionOptativa) suma() float64 {
+	total := 0.0
+	for _, porcentaje := range e.porcentajes {
+		total += porcentaje
+	}
+	return total
 }
 
-func (e EvaluacionOptativa) porcentajeDe(cuenta func(TipoEvaluacion) bool) float64 {
+func (e EvaluacionOptativa) porcentajeContinua() float64 {
 	total := 0.0
 	for parte, porcentaje := range e.porcentajes {
-		if cuenta(parte) {
+		if parte.esContinua() {
 			total += porcentaje
 		}
 	}
@@ -83,7 +87,7 @@ func (e EvaluacionOptativa) porcentajeDe(cuenta func(TipoEvaluacion) bool) float
 
 func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
 	switch {
-	case e.porcentajeDe(TipoEvaluacion.esContinua) <= umbralEvaluacionContinua:
+	case e.porcentajeContinua() <= umbralEvaluacionContinua:
 		return NoEsContinua
 	case len(e.condiciones) > 0:
 		return ContinuaConCondicionMinima

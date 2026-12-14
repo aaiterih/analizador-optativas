@@ -1,9 +1,6 @@
 package optativas
 
-import (
-	"fmt"
-	"maps"
-)
+import "fmt"
 
 type CodigoAsignatura string
 
@@ -27,12 +24,9 @@ func NewOfertaOptativas(cursoAcademico string, guiasPorCodigo map[CodigoAsignatu
 func (o OfertaOptativas) OptativasDeContinua() map[CodigoAsignatura]ResultadoContinua {
 	resultados := make(map[CodigoAsignatura]ResultadoContinua, len(o.evaluaciones))
 	for codigo, evaluacion := range o.evaluaciones {
-		resultados[codigo] = evaluacion.resultadoContinua()
+		if resultado := evaluacion.resultadoContinua(); resultado != NoEsContinua {
+			resultados[codigo] = resultado
+		}
 	}
-
-	maps.DeleteFunc(resultados, func(_ CodigoAsignatura, resultado ResultadoContinua) bool {
-		return resultado == NoEsContinua
-	})
-
 	return resultados
 }
