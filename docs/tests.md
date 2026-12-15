@@ -100,26 +100,28 @@ Después mido con hyperfine el tiempo de los que compilan:
 
 ### Criterio
 
-**Que no escriba en el repositorio**, o que deje elegir dónde lo hace. En el objetivo 5 el directorio del proyecto se monta [protegido contra escritura](https://github.com/JJ/IV/blob/master/documentos/proyecto/5.Docker.md), así que un runner que escriba en él no podrá lanzar los tests.
+**Lo que tarda en lanzar los tests**, medido igual que en las aserciones y el marco de test, elegiré el más rápido. Si los tiempos de dos se solapan con la desviación, cuento que empatan.
 
 ### Opciones
 
-Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuáles fallan. Go trae `go test`, y Ginkgo tiene la suya, `ginkgo`.
+Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuáles fallan. Go trae `go test`, y Ginkgo tiene la suya, `ginkgo`. [gotest](https://github.com/rakyll/gotest) y [gotestsum](https://github.com/gotestyourself/gotestsum) no los cuento porque por debajo llaman a `go test` y solo cambian cómo se ve la salida.
 
 - [`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages)
 - [`ginkgo`](https://onsi.github.io/ginkgo/)
 
 ### Pruebas
 
-Lanzo cada uno sobre una copia del repositorio sin permisos de escritura (`chmod -R a-w`):
+Primero compruebo que `ginkgo` lanza mis tests de `testing` sin cambiarlos:
 
-![Runners con el repositorio en solo lectura](img/solo-lectura.png)
+![ginkgo lanza los tests de testing](img/ginkgo-test.png)
 
-- `go test` compila en una carpeta temporal y en la caché de Go (`GOCACHE`), fuera del repositorio, y pasa los tests.
-- `ginkgo` copia el binario de los tests en la carpeta del paquete y falla con `permission denied`. `--output-dir` solo cambia dónde van los informes y los ficheros de cobertura, no el binario, así que no lo evita:
+Después mido con hyperfine los dos sobre el repositorio. A `go test` le pongo `-count=1` para que no use los resultados guardados de la vez anterior:
 
-  ![Ginkgo con --output-dir en solo lectura](img/runner-ginkgo.png)
+![Tiempo de cada runner](img/runners-tiempo.png)
+
+- `go test`: 213,7 ms ± 3,3
+- `ginkgo`: 260,1 ms ± 3,8
 
 ### Decisión
 
-Solo `go test` cumple el criterio. Se lanza con `just test`.
+`go test` es el más rápido y no empata con `ginkgo`: llega como mucho a 217,0 ms y `ginkgo` no baja de 256,3 ms. Uso `go test`, que se lanza con `just test`.
