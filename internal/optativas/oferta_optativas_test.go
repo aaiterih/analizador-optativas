@@ -53,8 +53,9 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 			t.Parallel()
 			_, err := NewOfertaOptativas(map[CodigoAsignatura]string{"00000AA": caso.guia})
 
-			if !errors.Is(err, caso.esperado) {
-				t.Errorf("NewOfertaOptativas() = %v, se esperaba %v", err, caso.esperado)
+			var guiaInvalida GuiaInvalidaError
+			if !errors.As(err, &guiaInvalida) || guiaInvalida.Codigo != "00000AA" || !errors.Is(err, caso.esperado) {
+				t.Errorf("NewOfertaOptativas() = %v, se esperaba %v en la guía de 00000AA", err, caso.esperado)
 			}
 		})
 	}

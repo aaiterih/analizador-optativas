@@ -4,6 +4,19 @@ import "fmt"
 
 type CodigoAsignatura string
 
+type GuiaInvalidaError struct {
+	Codigo CodigoAsignatura
+	Err    error
+}
+
+func (e GuiaInvalidaError) Error() string {
+	return fmt.Sprintf("guía de %s: %v", e.Codigo, e.Err)
+}
+
+func (e GuiaInvalidaError) Unwrap() error {
+	return e.Err
+}
+
 type OfertaOptativas struct {
 	evaluaciones map[CodigoAsignatura]EvaluacionOptativa
 }
@@ -13,7 +26,7 @@ func NewOfertaOptativas(guiasPorCodigo map[CodigoAsignatura]string) (OfertaOptat
 	for codigo, guia := range guiasPorCodigo {
 		evaluacion, err := evaluacionDeLaGuia(guia)
 		if err != nil {
-			return OfertaOptativas{}, fmt.Errorf("guía de %s: %w", codigo, err)
+			return OfertaOptativas{}, GuiaInvalidaError{Codigo: codigo, Err: err}
 		}
 		evaluaciones[codigo] = evaluacion
 	}
