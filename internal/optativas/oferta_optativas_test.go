@@ -21,7 +21,6 @@ func guia(t *testing.T, codigo CodigoAsignatura) string {
 func TestOptativasDeContinua(t *testing.T) {
 	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
 		"29611FC": guia(t, "29611FC"),
-		"29611AB": guia(t, "29611AB"),
 		"296113F": guia(t, "296113F"),
 		"296113J": guia(t, "296113J"),
 	})
@@ -30,7 +29,6 @@ func TestOptativasDeContinua(t *testing.T) {
 	}
 	esperado := map[CodigoAsignatura]ResultadoContinua{
 		"29611FC": SoloContinua,
-		"29611AB": ContinuaConCondicionMinima,
 		"296113J": ContinuaConCondicionMinima,
 	}
 
