@@ -3,15 +3,25 @@ package optativas
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 var (
 	filaDePonderacion = regexp.MustCompile(`<td>\s*<p>([^<]+)</p>\s*</td>\s*<td>\s*<p>([\d.]+)%</p>`)
-	parrafoConMinimos = regexp.MustCompile(`<p>([^<]*mínimos[^<]*)</p>`)
-	negacion          = regexp.MustCompile(`\b(no|sin)\b`)
+	parrafo           = regexp.MustCompile(`<(?:p|li)>([^<]*)</(?:p|li)>`)
+	apartado          = regexp.MustCompile(`^(e\d+)\.\s`)
+	nombreDeApartado  = regexp.MustCompile(`\be\d+\b`)
+	negacion          = regexp.MustCompile(`\b(no se exigen?|sin)\b`)
 )
+
+var formasDeNotaMinima = []*regexp.Regexp{
+	regexp.MustCompile(`al menos,? (un |una )?(\d|la mitad)`),
+	regexp.MustCompile(`(mayor|superior)(es)? o igual(es)? (a|que) \d`),
+	regexp.MustCompile(`igual(es)? o (mayor|superior)(es)? (a|que|de) \d`),
+	regexp.MustCompile(`mínimo exigido|nota mínima|calificación mínima`),
+}
 
 var partesPorPalabra = []struct {
 	palabra string
@@ -48,7 +58,7 @@ func evaluacionDeLaGuia(guia string) (EvaluacionOptativa, error) {
 		}
 		porcentajes[parte] += porcentaje
 	}
-	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria))
+	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria, porcentajes))
 }
 
 func evaluacionOrdinaria(guia string) string {
@@ -67,20 +77,76 @@ func parteNombrada(actividad string) (TipoEvaluacion, bool) {
 	return "", false
 }
 
-func condicionesMinimas(ordinaria string) map[TipoEvaluacion]CondicionMinima {
+func condicionesMinimas(ordinaria string, porcentajes map[TipoEvaluacion]float64) map[TipoEvaluacion]CondicionMinima {
+	parrafos := parrafosDe(ordinaria)
+	apartados := apartadosNombrados(parrafos)
 	condiciones := make(map[TipoEvaluacion]CondicionMinima)
-	for _, parrafo := range parrafoConMinimos.FindAllStringSubmatch(ordinaria, -1) {
-		for _, frase := range strings.Split(strings.ToLower(parrafo[1]), ".") {
-			antes, _, hayMinimos := strings.Cut(frase, "mínimos")
-			if !hayMinimos || negacion.MatchString(antes) {
-				continue
-			}
-			for _, p := range partesPorPalabra {
-				if strings.Contains(frase, p.palabra) {
-					condiciones[p.parte] = CondicionMinima{tipo: AprobarParte}
-				}
-			}
+	for _, frase := range frasesDe(parrafos) {
+		tipo, hayCondicion := condicionDeLaFrase(frase)
+		if !hayCondicion {
+			continue
+		}
+		for _, parte := range partesDeLaFrase(frase, apartados, porcentajes) {
+			condiciones[parte] = CondicionMinima{tipo: tipo}
 		}
 	}
 	return condiciones
+}
+
+func parrafosDe(ordinaria string) []string {
+	var parrafos []string
+	for _, p := range parrafo.FindAllStringSubmatch(strings.ToLower(ordinaria), -1) {
+		parrafos = append(parrafos, p[1])
+	}
+	return parrafos
+}
+
+func frasesDe(parrafos []string) []string {
+	var frases []string
+	for _, texto := range parrafos {
+		frases = append(frases, strings.Split(texto, ". ")...)
+	}
+	return frases
+}
+
+func apartadosNombrados(parrafos []string) map[string]TipoEvaluacion {
+	apartados := make(map[string]TipoEvaluacion)
+	for _, texto := range parrafos {
+		nombre := apartado.FindStringSubmatch(texto)
+		parte, existe := parteNombrada(texto)
+		if nombre != nil && existe {
+			apartados[nombre[1]] = parte
+		}
+	}
+	return apartados
+}
+
+func condicionDeLaFrase(frase string) (TipoCondicion, bool) {
+	if antes, _, hayMinimos := strings.Cut(frase, "mínimos"); hayMinimos {
+		return AprobarParte, !negacion.MatchString(antes)
+	}
+	for _, forma := range formasDeNotaMinima {
+		if donde := forma.FindStringIndex(frase); donde != nil {
+			return NotaMinima, !negacion.MatchString(frase[:donde[0]])
+		}
+	}
+	return "", false
+}
+
+func partesDeLaFrase(frase string, apartados map[string]TipoEvaluacion, porcentajes map[TipoEvaluacion]float64) []TipoEvaluacion {
+	var partes []TipoEvaluacion
+	for _, p := range partesPorPalabra {
+		if strings.Contains(frase, p.palabra) {
+			partes = append(partes, p.parte)
+		}
+	}
+	for _, nombre := range nombreDeApartado.FindAllString(frase, -1) {
+		if parte, existe := apartados[nombre]; existe {
+			partes = append(partes, parte)
+		}
+	}
+	return slices.DeleteFunc(partes, func(parte TipoEvaluacion) bool {
+		_, ponderada := porcentajes[parte]
+		return !ponderada
+	})
 }

@@ -31,7 +31,7 @@ func TestOptativasDeContinua(t *testing.T) {
 	esperado := map[CodigoAsignatura]ResultadoContinua{
 		"29611FC": SoloContinua,
 		"29611AB": ContinuaConCondicionMinima,
-		"296113J": SoloContinua,
+		"296113J": ContinuaConCondicionMinima,
 	}
 
 	if obtenido := oferta.OptativasDeContinua(); !maps.Equal(obtenido, esperado) {
@@ -61,13 +61,19 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 	}
 }
 
-func TestOptativasDeContinuaSinMinimos(t *testing.T) {
-	frases := []string{
-		"No se exigen mínimos en prácticas.",
-		"Sin mínimos en prácticas.",
+func TestOptativasDeContinuaSegunLosMinimos(t *testing.T) {
+	casos := map[string]ResultadoContinua{
+		"Hay que superar unos mínimos en prácticas.":                                ContinuaConCondicionMinima,
+		"Sin mínimos en prácticas.":                                                 SoloContinua,
+		"Hay que sacar al menos un 4 en seminarios.":                                SoloContinua,
+		"No se exige nota mínima en prácticas.":                                     SoloContinua,
+		"La nota de prácticas debe ser mayor o igual a 4.":                          ContinuaConCondicionMinima,
+		"La nota de prácticas debe ser igual o superior a 4.":                       ContinuaConCondicionMinima,
+		"Se exige una nota mínima de 4 en prácticas.":                               ContinuaConCondicionMinima,
+		"No se exigen mínimos en teoría. Hay que sacar al menos un 4 en prácticas.": ContinuaConCondicionMinima,
 	}
 
-	for _, frase := range frases {
+	for frase, esperado := range casos {
 		t.Run(frase, func(t *testing.T) {
 			t.Parallel()
 			oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
@@ -77,8 +83,8 @@ func TestOptativasDeContinuaSinMinimos(t *testing.T) {
 				t.Fatalf("NewOfertaOptativas() = %v", err)
 			}
 
-			if obtenido := oferta.OptativasDeContinua()["00000AA"]; obtenido != SoloContinua {
-				t.Errorf("OptativasDeContinua() = %v, se esperaba %v", obtenido, SoloContinua)
+			if obtenido := oferta.OptativasDeContinua()["00000AA"]; obtenido != esperado {
+				t.Errorf("OptativasDeContinua() = %v, se esperaba %v", obtenido, esperado)
 			}
 		})
 	}
