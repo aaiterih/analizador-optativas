@@ -2,7 +2,7 @@
 
 ## Biblioteca de aserciones
 
-### Criterios
+### Criterio
 
 Lo que tarda `go test` en compilar y ejecutar los tests, porque como voy a estar cambiando el código, si tuviera bibliotecas que me lo ejecuten más lento estaría perdiendo el tiempo, así que cuanto menos tiempo tarde mejor. Lo mido con [hyperfine](https://github.com/sharkdp/hyperfine), lanzando `go test -count=1` 30 veces después de 3 de calentamiento (`--warmup 3 --runs 30`), y si los tiempos de dos se solapan con la desviación, cuento que empatan.
 
@@ -52,10 +52,9 @@ Elijo no usar ninguna biblioteca. Sin biblioteca, should, be y go-testpredicate 
 
 ## Marco de test
 
-### Criterios
+### Criterio
 
-1. **Que pueda lanzar los casos en paralelo** (la I de F.I.R.S.T.): si un caso depende de otro es más fácil que falle cuando van a la vez. El que no lo permita queda fuera.
-2. **Lo que tarda `go test`**, medido igual que en las aserciones, elegiré el más rápido.
+**Lo que tarda `go test`**, medido igual que en las aserciones, elegiré el más rápido. Si los tiempos de dos se solapan con la desviación, cuento que empatan.
 
 ### Opciones
 
@@ -69,42 +68,33 @@ No pruebo [gherkingen](https://github.com/hedhyw/gherkingen) porque no lanza los
 
 ### Pruebas
 
-Paso 4 casos de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) a cada marco, intentando lanzar los casos en paralelo. Para ver si lo consigue, en esta prueba cada caso espera 1 segundo cuando pongo `ESPERA=1`. Si van en paralelo, el test tarda 1 s, y si van de uno en uno, 4 s.
-
-Primero miro si pueden lanzar los casos en paralelo con `go test`:
-
-![Paralelo con go test en cada marco](img/marcos-paralelo.png)
-
-`testing`, testcase, Testo, axiom, GoConvey, gogiven, gosuite y godog lanzan los casos en paralelo y tardan alrededor de 1 s.
-
-La suite de testify no lo permite, como dice [su README](https://github.com/stretchr/testify#suite-package) ("The suite package does not support parallel tests"). goblin, gocheck y biff tampoco. Todos tardan unos 4 s.
-
-Ginkgo con `go test` los lanza de uno en uno. Solo van en paralelo con su propia orden, `ginkgo -p`:
-
-![Ginkgo en paralelo con su orden](img/ginkgo-paralelo.png)
-
-Pero la orden `ginkgo` falla con el repositorio en solo lectura, que es el criterio del test runner (ver más abajo), así que Ginkgo queda fuera.
+Paso 4 casos de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) a cada marco.
 
 gospecify no compila porque tiene dos paquetes distintos en la misma carpeta:
 
 ![gospecify no compila](img/gospecify.png)
 
-Después mido con hyperfine el tiempo de los ocho que van en paralelo, ya sin la espera:
+Después mido con hyperfine el tiempo de los que compilan:
 
-![Tiempo de los marcos que van en paralelo](img/marcos-tiempo.png)
+![Tiempo de los marcos](img/marcos-tiempo.png)
 
-- `testing`: 213,8 ms ± 7,4
-- GoConvey: 232,2 ms ± 6,4
-- gosuite: 232,7 ms ± 7,5
-- axiom: 236,8 ms ± 9,4
-- Testo: 250,3 ms ± 6,4
-- gogiven: 256,6 ms ± 5,2
-- godog: 367,7 ms ± 14,7
-- testcase: 707,6 ms ± 8,1
+- `testing`: 196,8 ms ± 8,8
+- goblin: 197,8 ms ± 5,8
+- biff: 204,4 ms ± 5,0
+- gosuite: 216,2 ms ± 4,0
+- axiom: 220,8 ms ± 5,0
+- GoConvey: 221,4 ms ± 5,5
+- gocheck: 229,1 ms ± 5,5
+- Testo: 229,6 ms ± 6,1
+- gogiven: 238,8 ms ± 7,9
+- godog: 339,1 ms ± 6,6
+- testify-suite: 400,2 ms ± 9,3
+- Ginkgo: 481,4 ms ± 21,0
+- testcase: 641,8 ms ± 13,3
 
 ### Decisión
 
-`testing` es el más rápido y sin empate: llega como mucho a 221,2 ms y ningún otro baja de 225,2 ms (gosuite). Uso `testing`.
+`testing`, goblin y biff son los más rápidos y empatan. Decido usar `testing` ya que goblin y biff son BDD y traen sus propias aserciones, y yo ya he dicho anteriormente que no voy a usar biblioteca de aserciones. `testing` encaja ya que comprueba con el `if` y `t.Errorf`.
 
 ## Test runner
 
