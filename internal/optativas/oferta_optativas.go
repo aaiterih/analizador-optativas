@@ -5,11 +5,10 @@ import "fmt"
 type CodigoAsignatura string
 
 type OfertaOptativas struct {
-	cursoAcademico string
-	evaluaciones   map[CodigoAsignatura]EvaluacionOptativa
+	evaluaciones map[CodigoAsignatura]EvaluacionOptativa
 }
 
-func NewOfertaOptativas(cursoAcademico string, guiasPorCodigo map[CodigoAsignatura]string) (OfertaOptativas, error) {
+func NewOfertaOptativas(guiasPorCodigo map[CodigoAsignatura]string) (OfertaOptativas, error) {
 	evaluaciones := make(map[CodigoAsignatura]EvaluacionOptativa, len(guiasPorCodigo))
 	for codigo, guia := range guiasPorCodigo {
 		evaluacion, err := evaluacionDeLaGuia(guia)
@@ -18,7 +17,7 @@ func NewOfertaOptativas(cursoAcademico string, guiasPorCodigo map[CodigoAsignatu
 		}
 		evaluaciones[codigo] = evaluacion
 	}
-	return OfertaOptativas{cursoAcademico: cursoAcademico, evaluaciones: evaluaciones}, nil
+	return OfertaOptativas{evaluaciones: evaluaciones}, nil
 }
 
 func (o OfertaOptativas) OptativasDeContinua() map[CodigoAsignatura]ResultadoContinua {
