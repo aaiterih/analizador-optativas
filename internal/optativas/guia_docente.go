@@ -3,7 +3,6 @@ package optativas
 import (
 	"fmt"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -58,7 +57,7 @@ func evaluacionDeLaGuia(guia string) (EvaluacionOptativa, error) {
 		}
 		porcentajes[parte] += porcentaje
 	}
-	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria, porcentajes))
+	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria))
 }
 
 func evaluacionOrdinaria(guia string) string {
@@ -77,7 +76,7 @@ func parteNombrada(actividad string) (TipoEvaluacion, bool) {
 	return "", false
 }
 
-func condicionesMinimas(ordinaria string, porcentajes map[TipoEvaluacion]float64) map[TipoEvaluacion]CondicionMinima {
+func condicionesMinimas(ordinaria string) map[TipoEvaluacion]CondicionMinima {
 	parrafos := parrafosDe(ordinaria)
 	apartados := apartadosNombrados(parrafos)
 	condiciones := make(map[TipoEvaluacion]CondicionMinima)
@@ -86,7 +85,7 @@ func condicionesMinimas(ordinaria string, porcentajes map[TipoEvaluacion]float64
 		if !hayCondicion {
 			continue
 		}
-		for _, parte := range partesDeLaFrase(frase, apartados, porcentajes) {
+		for _, parte := range partesDeLaFrase(frase, apartados) {
 			condiciones[parte] = CondicionMinima{tipo: tipo}
 		}
 	}
@@ -133,7 +132,7 @@ func condicionDeLaFrase(frase string) (TipoCondicion, bool) {
 	return "", false
 }
 
-func partesDeLaFrase(frase string, apartados map[string]TipoEvaluacion, porcentajes map[TipoEvaluacion]float64) []TipoEvaluacion {
+func partesDeLaFrase(frase string, apartados map[string]TipoEvaluacion) []TipoEvaluacion {
 	var partes []TipoEvaluacion
 	for _, p := range partesPorPalabra {
 		if strings.Contains(frase, p.palabra) {
@@ -145,8 +144,5 @@ func partesDeLaFrase(frase string, apartados map[string]TipoEvaluacion, porcenta
 			partes = append(partes, parte)
 		}
 	}
-	return slices.DeleteFunc(partes, func(parte TipoEvaluacion) bool {
-		_, ponderada := porcentajes[parte]
-		return !ponderada
-	})
+	return partes
 }

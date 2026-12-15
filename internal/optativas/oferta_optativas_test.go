@@ -42,8 +42,9 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 		guia     string
 		esperado error
 	}{
-		"actividad desconocida":  {"Evaluación ordinaria<td><p>Examen oral</p></td><td><p>100%</p>", ActividadDesconocidaError{Actividad: "Examen oral"}},
-		"porcentaje mal escrito": {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>1.2.3%</p>", strconv.ErrSyntax},
+		"actividad desconocida":                    {"Evaluación ordinaria<td><p>Examen oral</p></td><td><p>100%</p>", ActividadDesconocidaError{Actividad: "Examen oral"}},
+		"porcentaje mal escrito":                   {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>1.2.3%</p>", strconv.ErrSyntax},
+		"condición sobre una parte sin porcentaje": {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>100%</p><p>Hay que sacar al menos un 4 en prácticas.</p>", CondicionSobreParteInexistenteError{Parte: Practicas}},
 	}
 
 	for nombre, caso := range casos {
@@ -63,7 +64,6 @@ func TestOptativasDeContinuaSegunLosMinimos(t *testing.T) {
 	casos := map[string]ResultadoContinua{
 		"Hay que superar unos mínimos en prácticas.":                                ContinuaConCondicionMinima,
 		"Sin mínimos en prácticas.":                                                 SoloContinua,
-		"Hay que sacar al menos un 4 en seminarios.":                                SoloContinua,
 		"No se exige nota mínima en prácticas.":                                     SoloContinua,
 		"La nota de prácticas debe ser mayor o igual a 4.":                          ContinuaConCondicionMinima,
 		"La nota de prácticas debe ser igual o superior a 4.":                       ContinuaConCondicionMinima,
