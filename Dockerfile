@@ -1,7 +1,9 @@
-FROM golang:alpine
+FROM golang:latest
 
-RUN apk add --no-cache just \
-    && adduser -D pruebas
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends just \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd pruebas
 
 USER pruebas
 
