@@ -1,9 +1,7 @@
-FROM golang:latest
+FROM webhippie/golang:latest
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends just \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd pruebas
+RUN apk add --no-cache just \
+    && adduser -D pruebas
 
 USER pruebas
 
