@@ -1,7 +1,8 @@
-FROM webhippie/golang:latest
+FROM bitnami/golang:latest
 
-RUN apk add --no-cache just \
-    && adduser -D pruebas
+RUN curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh \
+    | bash -s -- --to /usr/local/bin \
+    && useradd pruebas
 
 USER pruebas
 
