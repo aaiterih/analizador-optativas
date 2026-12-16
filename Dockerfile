@@ -1,9 +1,13 @@
-FROM alpine:latest
+FROM photon:latest
 
-RUN apk add --no-cache just \
-    && wget -qO- "https://go.dev/dl/$(wget -qO- 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
+RUN curl -sSfL "https://go.dev/dl/$(curl -sSf 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
     | tar -xz -C /usr/local \
-    && adduser -D pruebas
+    && curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh \
+    | bash -s -- --to /usr/local/bin \
+    && tdnf install -y shadow \
+    && useradd pruebas \
+    && tdnf remove -y shadow \
+    && tdnf clean all
 
 USER pruebas
 
