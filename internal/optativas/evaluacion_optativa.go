@@ -87,6 +87,14 @@ func (e EvaluacionOptativa) porcentajeContinua() float64 {
 	return total
 }
 
+type ResultadoContinua string
+
+const (
+	NoEsContinua               ResultadoContinua = "no_es_continua"
+	ContinuaConCondicionMinima ResultadoContinua = "continua_con_condicion_minima"
+	SoloContinua               ResultadoContinua = "solo_continua"
+)
+
 func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
 	switch {
 	case e.porcentajeContinua() <= umbralEvaluacionContinua:
