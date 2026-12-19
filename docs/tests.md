@@ -79,23 +79,23 @@ Después mido con hyperfine el tiempo de los que compilan:
 
 ![Tiempo de los marcos](img/marcos-tiempo.png)
 
-- `testing`: 196,8 ms ± 8,8
-- goblin: 197,8 ms ± 5,8
-- biff: 204,4 ms ± 5,0
-- gosuite: 216,2 ms ± 4,0
-- axiom: 220,8 ms ± 5,0
-- GoConvey: 221,4 ms ± 5,5
-- gocheck: 229,1 ms ± 5,5
-- Testo: 229,6 ms ± 6,1
-- gogiven: 238,8 ms ± 7,9
-- godog: 339,1 ms ± 6,6
-- testify-suite: 400,2 ms ± 9,3
-- Ginkgo: 481,4 ms ± 21,0
-- testcase: 641,8 ms ± 13,3
+- `testing`: 212,2 ms ± 3,1
+- goblin: 213,1 ms ± 2,3
+- biff: 219,4 ms ± 2,6
+- gosuite: 229,8 ms ± 2,7
+- axiom: 236,6 ms ± 3,4
+- GoConvey: 236,8 ms ± 3,2
+- Testo: 242,8 ms ± 3,3
+- gocheck: 243,5 ms ± 4,0
+- gogiven: 252,0 ms ± 3,9
+- godog: 359,0 ms ± 4,6
+- testify-suite: 418,0 ms ± 3,6
+- Ginkgo: 509,9 ms ± 5,2
+- testcase: 630,1 ms ± 9,0
 
 ### Decisión
 
-`testing`, goblin y biff son los más rápidos y empatan, así que cualquiera vale. Elijo `testing`.
+`testing` y goblin son los más rápidos y empatan, así que cualquiera vale. Elijo `testing`.
 
 ## Test runner
 
