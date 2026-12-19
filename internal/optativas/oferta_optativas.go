@@ -17,6 +17,14 @@ func (e GuiaInvalidaError) Unwrap() error {
 	return e.Err
 }
 
+type OptativaNoOfertadaError struct {
+	Codigo CodigoAsignatura
+}
+
+func (e OptativaNoOfertadaError) Error() string {
+	return fmt.Sprintf("%s no está en la oferta de optativas", e.Codigo)
+}
+
 type OfertaOptativas struct {
 	evaluaciones map[CodigoAsignatura]EvaluacionOptativa
 }
@@ -33,12 +41,10 @@ func NewOfertaOptativas(guiasPorCodigo map[CodigoAsignatura]string) (OfertaOptat
 	return OfertaOptativas{evaluaciones: evaluaciones}, nil
 }
 
-func (o OfertaOptativas) OptativasDeContinua() map[CodigoAsignatura]ResultadoContinua {
-	resultados := make(map[CodigoAsignatura]ResultadoContinua, len(o.evaluaciones))
-	for codigo, evaluacion := range o.evaluaciones {
-		if resultado := evaluacion.resultadoContinua(); resultado != NoEsContinua {
-			resultados[codigo] = resultado
-		}
+func (o OfertaOptativas) EvaluacionContinuaDe(codigo CodigoAsignatura) (ResultadoContinua, error) {
+	evaluacion, existe := o.evaluaciones[codigo]
+	if !existe {
+		return "", OptativaNoOfertadaError{Codigo: codigo}
 	}
-	return resultados
+	return evaluacion.resultadoContinua(), nil
 }

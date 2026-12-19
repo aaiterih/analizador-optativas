@@ -2,7 +2,6 @@ package optativas
 
 import (
 	"errors"
-	"maps"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -18,7 +17,7 @@ func guia(t *testing.T, codigo CodigoAsignatura) string {
 	return string(contenido)
 }
 
-func TestOptativasDeContinua(t *testing.T) {
+func TestEvaluacionContinuaDe(t *testing.T) {
 	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
 		"29611FC": guia(t, "29611FC"),
 		"296113F": guia(t, "296113F"),
@@ -28,14 +27,31 @@ func TestOptativasDeContinua(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewOfertaOptativas() = %v", err)
 	}
-	esperado := map[CodigoAsignatura]ResultadoContinua{
+	casos := map[CodigoAsignatura]ResultadoContinua{
 		"29611FC": SoloContinua,
+		"296113F": NoEsContinua,
 		"296113J": ContinuaConCondicionMinima,
 		"00000EE": SoloContinua,
 	}
 
-	if obtenido := oferta.OptativasDeContinua(); !maps.Equal(obtenido, esperado) {
-		t.Errorf("OptativasDeContinua() = %v, se esperaba %v", obtenido, esperado)
+	for codigo, esperado := range casos {
+		t.Run(string(codigo), func(t *testing.T) {
+			t.Parallel()
+			if obtenido, err := oferta.EvaluacionContinuaDe(codigo); err != nil || obtenido != esperado {
+				t.Errorf("EvaluacionContinuaDe(%s) = %v, %v, se esperaba %v", codigo, obtenido, err, esperado)
+			}
+		})
+	}
+}
+
+func TestEvaluacionContinuaDeOptativaNoOfertada(t *testing.T) {
+	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{"29611FC": guia(t, "29611FC")})
+	if err != nil {
+		t.Fatalf("NewOfertaOptativas() = %v", err)
+	}
+
+	if _, err := oferta.EvaluacionContinuaDe("00000ZZ"); !errors.Is(err, OptativaNoOfertadaError{Codigo: "00000ZZ"}) {
+		t.Errorf("EvaluacionContinuaDe(00000ZZ) = %v, se esperaba que no estuviera en la oferta", err)
 	}
 }
 
@@ -62,7 +78,7 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 	}
 }
 
-func TestOptativasDeContinuaSegunLosMinimos(t *testing.T) {
+func TestEvaluacionContinuaDeSegunLosMinimos(t *testing.T) {
 	casos := map[string]ResultadoContinua{
 		"Hay que superar unos mínimos en prácticas.":                                ContinuaConCondicionMinima,
 		"Sin mínimos en prácticas.":                                                 SoloContinua,
@@ -83,8 +99,8 @@ func TestOptativasDeContinuaSegunLosMinimos(t *testing.T) {
 				t.Fatalf("NewOfertaOptativas() = %v", err)
 			}
 
-			if obtenido := oferta.OptativasDeContinua()["00000AA"]; obtenido != esperado {
-				t.Errorf("OptativasDeContinua() = %v, se esperaba %v", obtenido, esperado)
+			if obtenido, err := oferta.EvaluacionContinuaDe("00000AA"); err != nil || obtenido != esperado {
+				t.Errorf("EvaluacionContinuaDe() = %v, %v, se esperaba %v", obtenido, err, esperado)
 			}
 		})
 	}
