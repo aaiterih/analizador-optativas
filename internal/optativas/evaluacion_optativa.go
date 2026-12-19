@@ -88,21 +88,10 @@ func (e EvaluacionOptativa) porcentajeContinua() float64 {
 	return total
 }
 
-type ResultadoContinua string
+func (e EvaluacionOptativa) seApruebaPorContinua() bool {
+	return e.porcentajeContinua() > umbralEvaluacionContinua
+}
 
-const (
-	NoEsContinua               ResultadoContinua = "no_es_continua"
-	ContinuaConCondicionMinima ResultadoContinua = "continua_con_condicion_minima"
-	SoloContinua               ResultadoContinua = "solo_continua"
-)
-
-func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
-	switch {
-	case e.porcentajeContinua() <= umbralEvaluacionContinua:
-		return NoEsContinua
-	case slices.ContainsFunc(e.condiciones, CondicionMinima.exigeFueraDeLaContinua):
-		return ContinuaConCondicionMinima
-	default:
-		return SoloContinua
-	}
+func (e EvaluacionOptativa) exigeNotaMinima() bool {
+	return slices.ContainsFunc(e.condiciones, CondicionMinima.exigeFueraDeLaContinua)
 }

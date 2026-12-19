@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"testing"
 )
@@ -17,41 +18,48 @@ func guia(t *testing.T, codigo CodigoAsignatura) string {
 	return string(contenido)
 }
 
-func TestEvaluacionContinuaDe(t *testing.T) {
+func TestOptativasDeContinua(t *testing.T) {
 	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
 		"29611FC": guia(t, "29611FC"),
 		"296113F": guia(t, "296113F"),
 		"296113J": guia(t, "296113J"),
-		"00000EE": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>40%</p><td><p>Entregable 1</p></td><td><p>20%</p><td><p>Entregable 2</p></td><td><p>20%</p><td><p>Participación</p></td><td><p>20%</p>",
+		"00000EE": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>30%</p><td><p>Entregable 1</p></td><td><p>30%</p><td><p>Entregable 2</p></td><td><p>20%</p><td><p>Participación</p></td><td><p>20%</p>",
 	})
 	if err != nil {
 		t.Fatalf("NewOfertaOptativas() = %v", err)
 	}
-	casos := map[CodigoAsignatura]ResultadoContinua{
-		"29611FC": SoloContinua,
-		"296113F": NoEsContinua,
-		"296113J": ContinuaConCondicionMinima,
-		"00000EE": SoloContinua,
+	casos := map[string]struct {
+		entreLasQueDudo []CodigoAsignatura
+		esperado        []OptativaDeContinua
+	}{
+		"todas": {
+			[]CodigoAsignatura{"296113F", "296113J", "29611FC", "00000EE"},
+			[]OptativaDeContinua{{"00000EE", 70, false}, {"29611FC", 70, false}, {"296113J", 65, true}},
+		},
+		"solo las que duda": {
+			[]CodigoAsignatura{"296113F", "296113J"},
+			[]OptativaDeContinua{{"296113J", 65, true}},
+		},
 	}
 
-	for codigo, esperado := range casos {
-		t.Run(string(codigo), func(t *testing.T) {
+	for nombre, caso := range casos {
+		t.Run(nombre, func(t *testing.T) {
 			t.Parallel()
-			if obtenido, err := oferta.EvaluacionContinuaDe(codigo); err != nil || obtenido != esperado {
-				t.Errorf("EvaluacionContinuaDe(%s) = %v, %v, se esperaba %v", codigo, obtenido, err, esperado)
+			if obtenido, err := oferta.OptativasDeContinua(caso.entreLasQueDudo); err != nil || !slices.Equal(obtenido, caso.esperado) {
+				t.Errorf("OptativasDeContinua(%v) = %v, %v, se esperaba %v", caso.entreLasQueDudo, obtenido, err, caso.esperado)
 			}
 		})
 	}
 }
 
-func TestEvaluacionContinuaDeOptativaNoOfertada(t *testing.T) {
+func TestOptativasDeContinuaOptativaNoOfertada(t *testing.T) {
 	oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{"29611FC": guia(t, "29611FC")})
 	if err != nil {
 		t.Fatalf("NewOfertaOptativas() = %v", err)
 	}
 
-	if _, err := oferta.EvaluacionContinuaDe("00000ZZ"); !errors.Is(err, OptativaNoOfertadaError{Codigo: "00000ZZ"}) {
-		t.Errorf("EvaluacionContinuaDe(00000ZZ) = %v, se esperaba que no estuviera en la oferta", err)
+	if _, err := oferta.OptativasDeContinua([]CodigoAsignatura{"29611FC", "00000ZZ"}); !errors.Is(err, OptativaNoOfertadaError{Codigo: "00000ZZ"}) {
+		t.Errorf("OptativasDeContinua() = %v, se esperaba que 00000ZZ no estuviera en la oferta", err)
 	}
 }
 
@@ -78,13 +86,13 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 	}
 }
 
-func TestEvaluacionContinuaDeSegunLosMinimos(t *testing.T) {
-	casos := map[string]ResultadoContinua{
-		"Hay que sacar al menos un 4 en teoría.":    ContinuaConCondicionMinima,
-		"Hay que sacar al menos un 4 en prácticas.": SoloContinua,
+func TestOptativasDeContinuaSegunLosMinimos(t *testing.T) {
+	casos := map[string]bool{
+		"Hay que sacar al menos un 4 en teoría.":    true,
+		"Hay que sacar al menos un 4 en prácticas.": false,
 	}
 
-	for frase, esperado := range casos {
+	for frase, conNotaMinima := range casos {
 		t.Run(frase, func(t *testing.T) {
 			t.Parallel()
 			oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
@@ -93,9 +101,10 @@ func TestEvaluacionContinuaDeSegunLosMinimos(t *testing.T) {
 			if err != nil {
 				t.Fatalf("NewOfertaOptativas() = %v", err)
 			}
+			esperado := []OptativaDeContinua{{"00000AA", 60, conNotaMinima}}
 
-			if obtenido, err := oferta.EvaluacionContinuaDe("00000AA"); err != nil || obtenido != esperado {
-				t.Errorf("EvaluacionContinuaDe() = %v, %v, se esperaba %v", obtenido, err, esperado)
+			if obtenido, err := oferta.OptativasDeContinua([]CodigoAsignatura{"00000AA"}); err != nil || !slices.Equal(obtenido, esperado) {
+				t.Errorf("OptativasDeContinua() = %v, %v, se esperaba %v", obtenido, err, esperado)
 			}
 		})
 	}

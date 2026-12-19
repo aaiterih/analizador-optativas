@@ -1,6 +1,10 @@
 package optativas
 
-import "fmt"
+import (
+	"cmp"
+	"fmt"
+	"slices"
+)
 
 type CodigoAsignatura string
 
@@ -41,10 +45,34 @@ func NewOfertaOptativas(guiasPorCodigo map[CodigoAsignatura]string) (OfertaOptat
 	return OfertaOptativas{evaluaciones: evaluaciones}, nil
 }
 
-func (o OfertaOptativas) EvaluacionContinuaDe(codigo CodigoAsignatura) (ResultadoContinua, error) {
-	evaluacion, existe := o.evaluaciones[codigo]
-	if !existe {
-		return "", OptativaNoOfertadaError{Codigo: codigo}
+type OptativaDeContinua struct {
+	Codigo        CodigoAsignatura
+	PesoContinua  float64
+	ConNotaMinima bool
+}
+
+func (o OfertaOptativas) OptativasDeContinua(entreLasQueDudo []CodigoAsignatura) ([]OptativaDeContinua, error) {
+	var deContinua []OptativaDeContinua
+	for _, codigo := range entreLasQueDudo {
+		evaluacion, existe := o.evaluaciones[codigo]
+		if !existe {
+			return nil, OptativaNoOfertadaError{Codigo: codigo}
+		}
+		if evaluacion.seApruebaPorContinua() {
+			deContinua = append(deContinua, OptativaDeContinua{
+				Codigo:        codigo,
+				PesoContinua:  evaluacion.porcentajeContinua(),
+				ConNotaMinima: evaluacion.exigeNotaMinima(),
+			})
+		}
 	}
-	return evaluacion.resultadoContinua(), nil
+	slices.SortFunc(deContinua, OptativaDeContinua.deMasAMenosContinua)
+	return deContinua, nil
+}
+
+func (o OptativaDeContinua) deMasAMenosContinua(otra OptativaDeContinua) int {
+	return cmp.Or(
+		cmp.Compare(otra.PesoContinua, o.PesoContinua),
+		cmp.Compare(o.Codigo, otra.Codigo),
+	)
 }
