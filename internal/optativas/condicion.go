@@ -16,6 +16,7 @@ var formasDeNotaMinima = []*regexp.Regexp{
 	regexp.MustCompile(`(mayor|superior)(es)? o igual(es)? (a|que) \d`),
 	regexp.MustCompile(`igual(es)? o (mayor|superior)(es)? (a|que|de) \d`),
 	regexp.MustCompile(`mínimo exigido|nota mínima|calificación mínima`),
+	regexp.MustCompile(`aprobar (tanto |ambas |cada una de )?(la |las )?(parte|teor|práctic)`),
 }
 
 type CondicionMinima []TipoEvaluacion
