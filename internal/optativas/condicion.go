@@ -34,6 +34,10 @@ func newCondicionMinima(frase string, apartados map[string]TipoEvaluacion) (Cond
 	return partes, len(partes) > 0
 }
 
+func (c CondicionMinima) exigeFueraDeLaContinua() bool {
+	return slices.ContainsFunc(c, func(parte TipoEvaluacion) bool { return !parte.esContinua() })
+}
+
 func pideUnMinimo(frase string) bool {
 	if antes, _, hayMinimos := strings.Cut(frase, "mínimos"); hayMinimos {
 		return !negacion.MatchString(antes)

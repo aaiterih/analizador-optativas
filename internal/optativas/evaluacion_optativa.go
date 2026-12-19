@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 )
 
 const (
@@ -99,7 +100,7 @@ func (e EvaluacionOptativa) resultadoContinua() ResultadoContinua {
 	switch {
 	case e.porcentajeContinua() <= umbralEvaluacionContinua:
 		return NoEsContinua
-	case len(e.condiciones) > 0:
+	case slices.ContainsFunc(e.condiciones, CondicionMinima.exigeFueraDeLaContinua):
 		return ContinuaConCondicionMinima
 	default:
 		return SoloContinua

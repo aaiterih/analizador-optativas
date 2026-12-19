@@ -13,6 +13,10 @@ func TestNewCondicionMinima(t *testing.T) {
 		"Es necesario que la nota de teoría y la de prácticas sea igual o superior a 4": {CondicionMinima{Teoria, Practicas}, true},
 		"Hay que superar unos mínimos en prácticas":                                     {CondicionMinima{Practicas}, true},
 		"Hay que sacar al menos un 4 en e1":                                             {CondicionMinima{Practicas}, true},
+		"La nota de teoría debe ser mayor o igual a 4":                                  {CondicionMinima{Teoria}, true},
+		"Se exige una nota mínima de 4 en teoría":                                       {CondicionMinima{Teoria}, true},
+		"Sin mínimos en teoría":                                                         {nil, false},
+		"No se exige nota mínima en teoría":                                             {nil, false},
 		"No se exigen mínimos en teoría":                                                {nil, false},
 		"La teoría vale un 40 % de la nota":                                             {nil, false},
 	}

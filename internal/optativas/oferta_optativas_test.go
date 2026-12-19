@@ -80,13 +80,8 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 
 func TestEvaluacionContinuaDeSegunLosMinimos(t *testing.T) {
 	casos := map[string]ResultadoContinua{
-		"Hay que superar unos mínimos en prácticas.":                                ContinuaConCondicionMinima,
-		"Sin mínimos en prácticas.":                                                 SoloContinua,
-		"No se exige nota mínima en prácticas.":                                     SoloContinua,
-		"La nota de prácticas debe ser mayor o igual a 4.":                          ContinuaConCondicionMinima,
-		"La nota de prácticas debe ser igual o superior a 4.":                       ContinuaConCondicionMinima,
-		"Se exige una nota mínima de 4 en prácticas.":                               ContinuaConCondicionMinima,
-		"No se exigen mínimos en teoría. Hay que sacar al menos un 4 en prácticas.": ContinuaConCondicionMinima,
+		"Hay que sacar al menos un 4 en teoría.":    ContinuaConCondicionMinima,
+		"Hay que sacar al menos un 4 en prácticas.": SoloContinua,
 	}
 
 	for frase, esperado := range casos {
