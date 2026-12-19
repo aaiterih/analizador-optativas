@@ -10,7 +10,7 @@ Lo que tarda `go test` en compilar y ejecutar los tests, porque como voy a estar
 
 He buscado en la sección "Testing Frameworks" de [awesome-go](https://github.com/avelino/awesome-go#testing-frameworks). En esa sección hay herramientas para otros tipos de test, así que como mis tests llaman a funciones del modelo y miran qué devuelven, solo me interesan las bibliotecas que sirven para eso. Las que están pensadas para probar APIs HTTP o JSON, como [baloo](https://github.com/h2non/baloo) o [jsonassert](https://github.com/kinbiko/jsonassert), las dejo fuera. También [go-cmp](https://github.com/google/go-cmp), porque no es una biblioteca de aserciones, no comprueba nada ni marca el test como fallido. También tengo en cuenta no usar ninguna, que es lo que literalmente recomienda la [wiki de Go](https://go.dev/wiki/TestComments#assert-libraries), porque paran el test antes de tiempo o no dicen lo que sí ha salido bien.
 
-- Sin biblioteca: si el error esperado no está entre los que ha devuelto la función, el test falla y dice qué esperaba y qué obtuvo `if !errors.Is(err, esperado) { t.Errorf(...) }`.
+- Sin biblioteca.
 - Bibliotecas de aserciones: [testify `assert`](https://github.com/stretchr/testify), [gotest.tools `assert`](https://github.com/gotestyourself/gotest.tools), [is](https://github.com/matryer/is), [be](https://github.com/earthboundkid/be), [go-testdeep](https://github.com/maxatome/go-testdeep), [assert](https://github.com/go-playground/assert), [should](https://github.com/Kairum-Labs/should), [trial](https://github.com/jgroeneveld/trial), [Tt](https://github.com/vcaesar/tt), [testza](https://github.com/MarvinJWendt/testza), [got](https://github.com/ysmood/got), [gomega](https://github.com/onsi/gomega), [gocrest](https://github.com/corbym/gocrest), [go-testpredicate](https://github.com/maargenton/go-testpredicate) y [Hamcrest](https://github.com/rdrdr/hamcrest).
 
 ### Pruebas
@@ -94,7 +94,7 @@ Después mido con hyperfine el tiempo de los que compilan:
 
 ### Decisión
 
-`testing`, goblin y biff son los más rápidos y empatan. Decido usar `testing` ya que goblin y biff son BDD y traen sus propias aserciones, y yo ya he dicho anteriormente que no voy a usar biblioteca de aserciones. `testing` encaja ya que comprueba con el `if` y `t.Errorf`.
+`testing`, goblin y biff son los más rápidos y empatan, así que cualquiera vale. Elijo `testing`.
 
 ## Test runner
 
