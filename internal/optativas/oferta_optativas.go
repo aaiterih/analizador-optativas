@@ -33,9 +33,9 @@ type OfertaOptativas struct {
 	evaluaciones map[CodigoAsignatura]EvaluacionOptativa
 }
 
-func NewOfertaOptativas(guiasPorCodigo map[CodigoAsignatura]string) (OfertaOptativas, error) {
-	evaluaciones := make(map[CodigoAsignatura]EvaluacionOptativa, len(guiasPorCodigo))
-	for codigo, guia := range guiasPorCodigo {
+func NewOfertaOptativas(todasLasGuias map[CodigoAsignatura]string) (OfertaOptativas, error) {
+	evaluaciones := make(map[CodigoAsignatura]EvaluacionOptativa, len(todasLasGuias))
+	for codigo, guia := range todasLasGuias {
 		evaluacion, err := evaluacionDeLaGuia(guia)
 		if err != nil {
 			return OfertaOptativas{}, GuiaInvalidaError{Codigo: codigo, Err: err}
