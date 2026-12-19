@@ -21,7 +21,6 @@ var formasDeNotaMinima = []*regexp.Regexp{
 type CondicionMinima []TipoEvaluacion
 
 func newCondicionMinima(frase string, apartados map[string]TipoEvaluacion) (CondicionMinima, bool) {
-	frase = strings.ToLower(frase)
 	if !pideUnMinimo(frase) {
 		return nil, false
 	}

@@ -10,7 +10,6 @@ import (
 var (
 	filaDePonderacion = regexp.MustCompile(`<td>\s*<p>([^<]+)</p>\s*</td>\s*<td>\s*<p>([\d.]+)%</p>`)
 	parrafo           = regexp.MustCompile(`<(?:p|li)>([^<]*)</(?:p|li)>`)
-	celda             = regexp.MustCompile(`(?s)<td>.*?</td>`)
 	apartado          = regexp.MustCompile(`^(e\d+)\.\s`)
 )
 
@@ -48,7 +47,7 @@ func (o evaluacionOrdinaria) porcentajes() (map[TipoEvaluacion]float64, error) {
 
 func (o evaluacionOrdinaria) parrafos() []string {
 	var parrafos []string
-	for _, p := range parrafo.FindAllStringSubmatch(strings.ToLower(celda.ReplaceAllString(string(o), "")), -1) {
+	for _, p := range parrafo.FindAllStringSubmatch(strings.ToLower(string(o)), -1) {
 		parrafos = append(parrafos, p[1])
 	}
 	return parrafos
