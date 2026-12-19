@@ -4,7 +4,7 @@
 
 ### Criterio
 
-Lo que tarda `go test` en compilar y ejecutar los tests, porque como voy a estar cambiando el código, si tuviera bibliotecas que me lo ejecuten más lento estaría perdiendo el tiempo, así que cuanto menos tiempo tarde mejor. Lo mido con [hyperfine](https://github.com/sharkdp/hyperfine), lanzando `go test -count=1` 30 veces después de 3 de calentamiento (`--warmup 3 --runs 30`), y si los tiempos de dos se solapan con la desviación, cuento que empatan.
+Lo que tarda `go test` en compilar y ejecutar los tests cada vez que los lanzo, porque como voy a estar cambiando el código, si tuviera bibliotecas que me lo ejecuten más lento estaría perdiendo el tiempo, así que cuanto menos tiempo tarde mejor. No cuento la descarga de las bibliotecas, porque solo se hace una vez. Lo mido con [hyperfine](https://github.com/sharkdp/hyperfine), lanzando `go test -count=1` 30 veces después de 10 de calentamiento (`--warmup 10 --runs 30`), y si los tiempos de dos se solapan con la desviación, cuento que empatan.
 
 ### Opciones
 
@@ -15,40 +15,41 @@ He buscado en la sección "Testing Frameworks" de [awesome-go](https://github.co
 
 ### Pruebas
 
-En estas pruebas uso el caso de "porcentaje negativo" de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) (Teoría 110 y Prácticas −10). Lo he probado en un directorio temporal con una copia de mi modelo.
+En estas pruebas uso el caso de "porcentaje negativo" de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) (Teoría 110 y Prácticas −10). Lo he probado en un directorio aparte con una copia de mi modelo.
 
-Antes de medir el tiempo, lanzo `go test` en la copia de cada opción para ver cuáles funcionan con mi test:
+Antes de medir el tiempo, lanzo `go test` en la copia de cada opción para ver que funcionan con mi test. En todas compruebo el error con `errors.Is`, porque mi modelo junta varios errores con `errors.Join`:
 
 ![go test con cada opción](img/aserciones-go-test.png)
 
-Con mi test pasan: sin biblioteca, testify, gotest.tools, be, go-testdeep, should, testza, got, gomega y go-testpredicate ya que todas buscan el error con `errors.Is`, que mira dentro del `errors.Join`.
+Pasan todas menos Hamcrest, que no compila porque es de antes de Go 1 y usa funciones que ya no existen, como `reflect.Typeof`.
 
-is, assert (go-playground), trial y Tt fallan porque comparan el error entero con uno solo. Como el error lleva los dos juntos, nunca son iguales.
+Mido el tiempo con hyperfine de las quince que funcionan:
 
-gocrest falla con un `panic` de `reflect`. En la captura anterior no se ve, así que lo enseño aparte:
+![Tiempo de cada opción](img/aserciones-tiempo.png)
 
-![gocrest falla con un panic](img/gocrest-panic.png)
+![Resumen de la medida](img/aserciones-resumen.png)
 
-Hamcrest no compila porque es de antes de Go 1 y usa funciones que ya no existen, como `reflect.Typeof`.
+- Sin biblioteca: 194,0 ms ± 2,5
+- assert: 194,8 ms ± 2,5
+- is: 195,1 ms ± 4,0
+- be: 195,2 ms ± 2,2
+- gocrest: 196,5 ms ± 2,4
+- should: 198,3 ms ± 5,1
+- go-testpredicate: 199,0 ms ± 2,4
+- trial: 201,7 ms ± 2,6
+- go-testdeep: 240,6 ms ± 3,0
+- gotest.tools: 242,2 ms ± 4,3
+- testza: 270,1 ms ± 3,0
+- Tt: 340,4 ms ± 4,2
+- testify: 359,9 ms ± 7,9
+- got: 368,6 ms ± 5,1
+- gomega: 388,3 ms ± 6,2
 
-Mido el tiempo con hyperfine de las diez que funcionan:
-
-![Tiempo de cada opción](img/aserciones-10.png)
-
-- Sin biblioteca: 197,4 ms ± 5,9
-- be: 199,8 ms ± 4,0
-- go-testpredicate: 204,8 ms ± 7,2
-- should: 206,4 ms ± 8,3
-- go-testdeep: 252,9 ms ± 7,9
-- gotest.tools: 255,8 ms ± 8,4
-- testza: 274,9 ms ± 5,7
-- testify: 365,0 ms ± 8,3
-- got: 375,3 ms ± 8,2
-- gomega: 394,1 ms ± 9,8
+En should sale un aviso de que alguna vuelta salió más lenta, pero aun así empata con sin biblioteca.
 
 ### Decisión
 
-Elijo no usar ninguna biblioteca. Sin biblioteca, should, be y go-testpredicate son las más rápidas y empatan entre ellas. Entre las cuatro me quedo con el estilo de Go, el `if` con `t.Errorf` que recomienda la wiki de Go, en vez de las funciones de aserción de be y should o los predicados de go-testpredicate.
+Sin biblioteca, assert, is, be, gocrest y should son las más rápidas y empatan, así que cualquiera vale. Elijo no usar ninguna biblioteca.
 
 ## Marco de test
 
