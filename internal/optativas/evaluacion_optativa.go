@@ -60,7 +60,7 @@ func (e EvaluacionOptativa) validar() error {
 		errores = append(errores, PorcentajesNoSuman100Error{Suma: suma})
 	}
 	for _, condicion := range e.condiciones {
-		for _, parte := range condicion.partes {
+		for _, parte := range condicion {
 			if _, existe := e.porcentajes[parte]; !existe {
 				errores = append(errores, CondicionSobreParteInexistenteError{Parte: parte})
 			}

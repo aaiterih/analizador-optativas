@@ -1,7 +1,7 @@
 package optativas
 
 import (
-	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -10,11 +10,11 @@ func TestNewCondicionMinima(t *testing.T) {
 		condicion CondicionMinima
 		existe    bool
 	}{
-		"Es necesario que la nota de teoría y la de prácticas sea igual o superior a 4": {CondicionMinima{tipo: NotaMinima, partes: []TipoEvaluacion{Teoria, Practicas}}, true},
-		"Hay que superar unos mínimos en prácticas":                                     {CondicionMinima{tipo: AprobarParte, partes: []TipoEvaluacion{Practicas}}, true},
-		"Hay que sacar al menos un 4 en e1":                                             {CondicionMinima{tipo: NotaMinima, partes: []TipoEvaluacion{Practicas}}, true},
-		"No se exigen mínimos en teoría":                                                {CondicionMinima{}, false},
-		"La teoría vale un 40 % de la nota":                                             {CondicionMinima{}, false},
+		"Es necesario que la nota de teoría y la de prácticas sea igual o superior a 4": {CondicionMinima{Teoria, Practicas}, true},
+		"Hay que superar unos mínimos en prácticas":                                     {CondicionMinima{Practicas}, true},
+		"Hay que sacar al menos un 4 en e1":                                             {CondicionMinima{Practicas}, true},
+		"No se exigen mínimos en teoría":                                                {nil, false},
+		"La teoría vale un 40 % de la nota":                                             {nil, false},
 	}
 
 	for frase, esperado := range casos {
@@ -22,7 +22,7 @@ func TestNewCondicionMinima(t *testing.T) {
 			t.Parallel()
 			condicion, existe := newCondicionMinima(frase, map[string]TipoEvaluacion{"e1": Practicas})
 
-			if existe != esperado.existe || !reflect.DeepEqual(condicion, esperado.condicion) {
+			if existe != esperado.existe || !slices.Equal(condicion, esperado.condicion) {
 				t.Errorf("newCondicionMinima() = %v, %v, se esperaba %v, %v", condicion, existe, esperado.condicion, esperado.existe)
 			}
 		})
