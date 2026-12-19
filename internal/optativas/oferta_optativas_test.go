@@ -88,15 +88,24 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 
 func TestOptativasDeContinuaSegunLosMinimos(t *testing.T) {
 	casos := map[string]bool{
-		"Hay que sacar al menos un 4 en teoría.":    true,
-		"Hay que sacar al menos un 4 en prácticas.": false,
+		"Es necesario que la nota de teoría y la de prácticas sea igual o superior a 4": true,
+		"Hay que superar unos mínimos en teoría":                                        true,
+		"Hay que sacar al menos un 4 en E1":                                             true,
+		"La nota de teoría debe ser mayor o igual a 4":                                  true,
+		"Se exige una nota mínima de 4 en teoría":                                       true,
+		"Sin mínimos en prácticas. Hay que sacar al menos un 4 en teoría":               true,
+		"Hay que sacar al menos un 4 en prácticas":                                      false,
+		"Sin mínimos en teoría":                                                         false,
+		"No se exige nota mínima en teoría":                                             false,
+		"No se exigen mínimos en teoría":                                                false,
+		"La teoría vale un 40 % de la nota":                                             false,
 	}
 
 	for frase, conNotaMinima := range casos {
 		t.Run(frase, func(t *testing.T) {
 			t.Parallel()
 			oferta, err := NewOfertaOptativas(map[CodigoAsignatura]string{
-				"00000AA": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>40%</p><td><p>Prácticas</p></td><td><p>60%</p><p>" + frase + "</p>",
+				"00000AA": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>40%</p><td><p>Prácticas de laboratorio</p></td><td><p>60%</p><p>E1. Examen de teoría</p><p>" + frase + "</p>Evaluación extraordinaria<td><p>Teoría</p></td><td><p>100%</p>",
 			})
 			if err != nil {
 				t.Fatalf("NewOfertaOptativas() = %v", err)
