@@ -12,16 +12,7 @@ var (
 	parrafo           = regexp.MustCompile(`<(?:p|li)>([^<]*)</(?:p|li)>`)
 	celda             = regexp.MustCompile(`(?s)<td>.*?</td>`)
 	apartado          = regexp.MustCompile(`^(e\d+)\.\s`)
-	nombreDeApartado  = regexp.MustCompile(`\be\d+\b`)
-	negacion          = regexp.MustCompile(`\b(no se exigen?|sin)\b`)
 )
-
-var formasDeNotaMinima = []*regexp.Regexp{
-	regexp.MustCompile(`al menos,? (un |una )?(\d|la mitad)`),
-	regexp.MustCompile(`(mayor|superior)(es)? o igual(es)? (a|que) \d`),
-	regexp.MustCompile(`igual(es)? o (mayor|superior)(es)? (a|que|de) \d`),
-	regexp.MustCompile(`mínimo exigido|nota mínima|calificación mínima`),
-}
 
 type ActividadDesconocidaError struct {
 	Actividad string
@@ -89,41 +80,12 @@ func evaluacionDeLaGuia(guia string) (EvaluacionOptativa, error) {
 	if err != nil {
 		return EvaluacionOptativa{}, err
 	}
-	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria.frases(), ordinaria.apartados()))
-}
-
-func condicionesMinimas(frases []string, apartados map[string]TipoEvaluacion) map[TipoEvaluacion]CondicionMinima {
-	condiciones := make(map[TipoEvaluacion]CondicionMinima)
-	for _, frase := range frases {
-		tipo, hayCondicion := condicionDeLaFrase(frase)
-		if !hayCondicion {
-			continue
-		}
-		for _, parte := range partesDeLaFrase(frase, apartados) {
-			condiciones[parte] = CondicionMinima{tipo: tipo}
+	var condiciones []CondicionMinima
+	apartados := ordinaria.apartados()
+	for _, frase := range ordinaria.frases() {
+		if condicion, existe := newCondicionMinima(frase, apartados); existe {
+			condiciones = append(condiciones, condicion)
 		}
 	}
-	return condiciones
-}
-
-func condicionDeLaFrase(frase string) (TipoCondicion, bool) {
-	if antes, _, hayMinimos := strings.Cut(frase, "mínimos"); hayMinimos {
-		return AprobarParte, !negacion.MatchString(antes)
-	}
-	for _, forma := range formasDeNotaMinima {
-		if donde := forma.FindStringIndex(frase); donde != nil {
-			return NotaMinima, !negacion.MatchString(frase[:donde[0]])
-		}
-	}
-	return "", false
-}
-
-func partesDeLaFrase(frase string, apartados map[string]TipoEvaluacion) []TipoEvaluacion {
-	partes := partesNombradasEn(frase)
-	for _, nombre := range nombreDeApartado.FindAllString(frase, -1) {
-		if parte, existe := apartados[nombre]; existe {
-			partes = append(partes, parte)
-		}
-	}
-	return partes
+	return newEvaluacionOptativa(porcentajes, condiciones)
 }

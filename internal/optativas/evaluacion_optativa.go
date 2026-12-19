@@ -38,10 +38,10 @@ func (e CondicionSobreParteInexistenteError) Error() string {
 
 type EvaluacionOptativa struct {
 	porcentajes map[TipoEvaluacion]float64
-	condiciones map[TipoEvaluacion]CondicionMinima
+	condiciones []CondicionMinima
 }
 
-func newEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, condiciones map[TipoEvaluacion]CondicionMinima) (EvaluacionOptativa, error) {
+func newEvaluacionOptativa(porcentajes map[TipoEvaluacion]float64, condiciones []CondicionMinima) (EvaluacionOptativa, error) {
 	evaluacion := EvaluacionOptativa{porcentajes: porcentajes, condiciones: condiciones}
 	if err := evaluacion.validar(); err != nil {
 		return EvaluacionOptativa{}, err
@@ -59,9 +59,11 @@ func (e EvaluacionOptativa) validar() error {
 	if suma := e.suma(); math.Abs(suma-100) > toleranciaSuma {
 		errores = append(errores, PorcentajesNoSuman100Error{Suma: suma})
 	}
-	for parte := range e.condiciones {
-		if _, existe := e.porcentajes[parte]; !existe {
-			errores = append(errores, CondicionSobreParteInexistenteError{Parte: parte})
+	for _, condicion := range e.condiciones {
+		for _, parte := range condicion.partes {
+			if _, existe := e.porcentajes[parte]; !existe {
+				errores = append(errores, CondicionSobreParteInexistenteError{Parte: parte})
+			}
 		}
 	}
 	return errors.Join(errores...)
