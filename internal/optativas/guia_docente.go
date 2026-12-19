@@ -10,6 +10,7 @@ import (
 var (
 	filaDePonderacion = regexp.MustCompile(`<td>\s*<p>([^<]+)</p>\s*</td>\s*<td>\s*<p>([\d.]+)%</p>`)
 	parrafo           = regexp.MustCompile(`<(?:p|li)>([^<]*)</(?:p|li)>`)
+	celda             = regexp.MustCompile(`(?s)<td>.*?</td>`)
 	apartado          = regexp.MustCompile(`^(e\d+)\.\s`)
 	nombreDeApartado  = regexp.MustCompile(`\be\d+\b`)
 	negacion          = regexp.MustCompile(`\b(no se exigen?|sin)\b`)
@@ -30,34 +31,70 @@ func (e ActividadDesconocidaError) Error() string {
 	return fmt.Sprintf("no se sabe qué parte de la evaluación es %q", e.Actividad)
 }
 
-func evaluacionDeLaGuia(guia string) (EvaluacionOptativa, error) {
-	ordinaria := evaluacionOrdinaria(guia)
+type evaluacionOrdinaria string
+
+func newEvaluacionOrdinaria(guia string) evaluacionOrdinaria {
+	_, ordinaria, _ := strings.Cut(strings.ReplaceAll(guia, "&#13;", ""), "Evaluación ordinaria")
+	ordinaria, _, _ = strings.Cut(ordinaria, "Evaluación extraordinaria")
+	return evaluacionOrdinaria(ordinaria)
+}
+
+func (o evaluacionOrdinaria) porcentajes() (map[TipoEvaluacion]float64, error) {
 	porcentajes := make(map[TipoEvaluacion]float64)
-	for _, fila := range filaDePonderacion.FindAllStringSubmatch(ordinaria, -1) {
+	for _, fila := range filaDePonderacion.FindAllStringSubmatch(string(o), -1) {
 		partes := partesNombradasEn(fila[1])
 		if len(partes) == 0 {
-			return EvaluacionOptativa{}, ActividadDesconocidaError{Actividad: fila[1]}
+			return nil, ActividadDesconocidaError{Actividad: fila[1]}
 		}
 		porcentaje, err := strconv.ParseFloat(fila[2], 64)
 		if err != nil {
-			return EvaluacionOptativa{}, err
+			return nil, err
 		}
 		porcentajes[partes[0]] += porcentaje
 	}
-	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria))
+	return porcentajes, nil
 }
 
-func evaluacionOrdinaria(guia string) string {
-	_, ordinaria, _ := strings.Cut(strings.ReplaceAll(guia, "&#13;", ""), "Evaluación ordinaria")
-	ordinaria, _, _ = strings.Cut(ordinaria, "Evaluación extraordinaria")
-	return ordinaria
+func (o evaluacionOrdinaria) parrafos() []string {
+	var parrafos []string
+	for _, p := range parrafo.FindAllStringSubmatch(strings.ToLower(celda.ReplaceAllString(string(o), "")), -1) {
+		parrafos = append(parrafos, p[1])
+	}
+	return parrafos
 }
 
-func condicionesMinimas(ordinaria string) map[TipoEvaluacion]CondicionMinima {
-	parrafos := parrafosDe(ordinaria)
-	apartados := apartadosNombrados(parrafos)
+func (o evaluacionOrdinaria) frases() []string {
+	var frases []string
+	for _, texto := range o.parrafos() {
+		frases = append(frases, strings.Split(texto, ". ")...)
+	}
+	return frases
+}
+
+func (o evaluacionOrdinaria) apartados() map[string]TipoEvaluacion {
+	apartados := make(map[string]TipoEvaluacion)
+	for _, texto := range o.parrafos() {
+		nombre := apartado.FindStringSubmatch(texto)
+		partes := partesNombradasEn(texto)
+		if nombre != nil && len(partes) > 0 {
+			apartados[nombre[1]] = partes[0]
+		}
+	}
+	return apartados
+}
+
+func evaluacionDeLaGuia(guia string) (EvaluacionOptativa, error) {
+	ordinaria := newEvaluacionOrdinaria(guia)
+	porcentajes, err := ordinaria.porcentajes()
+	if err != nil {
+		return EvaluacionOptativa{}, err
+	}
+	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria.frases(), ordinaria.apartados()))
+}
+
+func condicionesMinimas(frases []string, apartados map[string]TipoEvaluacion) map[TipoEvaluacion]CondicionMinima {
 	condiciones := make(map[TipoEvaluacion]CondicionMinima)
-	for _, frase := range frasesDe(parrafos) {
+	for _, frase := range frases {
 		tipo, hayCondicion := condicionDeLaFrase(frase)
 		if !hayCondicion {
 			continue
@@ -67,34 +104,6 @@ func condicionesMinimas(ordinaria string) map[TipoEvaluacion]CondicionMinima {
 		}
 	}
 	return condiciones
-}
-
-func parrafosDe(ordinaria string) []string {
-	var parrafos []string
-	for _, p := range parrafo.FindAllStringSubmatch(strings.ToLower(ordinaria), -1) {
-		parrafos = append(parrafos, p[1])
-	}
-	return parrafos
-}
-
-func frasesDe(parrafos []string) []string {
-	var frases []string
-	for _, texto := range parrafos {
-		frases = append(frases, strings.Split(texto, ". ")...)
-	}
-	return frases
-}
-
-func apartadosNombrados(parrafos []string) map[string]TipoEvaluacion {
-	apartados := make(map[string]TipoEvaluacion)
-	for _, texto := range parrafos {
-		nombre := apartado.FindStringSubmatch(texto)
-		partes := partesNombradasEn(texto)
-		if nombre != nil && len(partes) > 0 {
-			apartados[nombre[1]] = partes[0]
-		}
-	}
-	return apartados
 }
 
 func condicionDeLaFrase(frase string) (TipoCondicion, bool) {
