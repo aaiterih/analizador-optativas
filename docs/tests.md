@@ -98,30 +98,10 @@ Después mido con hyperfine el tiempo de los que compilan:
 
 ## Test runner
 
-### Criterio
-
-**Lo que tarda en lanzar los tests**, medido igual que en las aserciones y el marco de test, elegiré el más rápido. Si los tiempos de dos se solapan con la desviación, cuento que empatan.
-
 ### Opciones
 
-Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuáles fallan. Go trae `go test`, y Ginkgo tiene la suya, `ginkgo`. [gotest](https://github.com/rakyll/gotest) y [gotestsum](https://github.com/gotestyourself/gotestsum) no los cuento porque por debajo llaman a `go test` y solo cambian cómo se ve la salida.
-
-- [`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages)
-- [`ginkgo`](https://onsi.github.io/ginkgo/)
-
-### Pruebas
-
-Primero compruebo que `ginkgo` lanza mis tests de `testing` sin cambiarlos:
-
-![ginkgo lanza los tests de testing](img/ginkgo-test.png)
-
-Después mido con hyperfine los dos sobre el repositorio. A `go test` le pongo `-count=1` para que no use los resultados guardados de la vez anterior:
-
-![Tiempo de cada runner](img/runners-tiempo.png)
-
-- `go test`: 213,7 ms ± 3,3
-- `ginkgo`: 260,1 ms ± 3,8
+Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuáles fallan. Go trae [`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages). [gotest](https://github.com/rakyll/gotest), [gotestsum](https://github.com/gotestyourself/gotestsum) y la orden de [Ginkgo](https://onsi.github.io/ginkgo/), `ginkgo`, no los cuento porque por debajo llaman a `go test`.
 
 ### Decisión
 
-`go test` es el más rápido y no empata con `ginkgo`: llega como mucho a 217,0 ms y `ginkgo` no baja de 256,3 ms. Uso `go test`, que se lanza con `just test`.
+Solo queda `go test`, así que no hace falta medir nada. Lo lanzo con `just test`.
