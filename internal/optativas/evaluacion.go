@@ -15,6 +15,10 @@ const (
 	Participacion TipoEvaluacion = "participacion"
 )
 
+func (t TipoEvaluacion) esContinua() bool {
+	return slices.Contains([]TipoEvaluacion{Practicas, Trabajos, Entregables, Participacion}, t)
+}
+
 var partesPorPalabra = []struct {
 	palabra string
 	parte   TipoEvaluacion
@@ -37,8 +41,4 @@ func partesNombradasEn(texto string) []TipoEvaluacion {
 		}
 	}
 	return partes
-}
-
-func (t TipoEvaluacion) esContinua() bool {
-	return slices.Contains([]TipoEvaluacion{Practicas, Trabajos, Entregables, Participacion}, t)
 }
