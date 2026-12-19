@@ -22,19 +22,6 @@ var formasDeNotaMinima = []*regexp.Regexp{
 	regexp.MustCompile(`mínimo exigido|nota mínima|calificación mínima`),
 }
 
-var partesPorPalabra = []struct {
-	palabra string
-	parte   TipoEvaluacion
-}{
-	{"teor", Teoria},
-	{"teór", Teoria},
-	{"práctic", Practicas},
-	{"participación", Participacion},
-	{"seminario", Participacion},
-	{"trabajo", Trabajos},
-	{"entregable", Entregables},
-}
-
 type ActividadDesconocidaError struct {
 	Actividad string
 }
@@ -47,15 +34,15 @@ func evaluacionDeLaGuia(guia string) (EvaluacionOptativa, error) {
 	ordinaria := evaluacionOrdinaria(guia)
 	porcentajes := make(map[TipoEvaluacion]float64)
 	for _, fila := range filaDePonderacion.FindAllStringSubmatch(ordinaria, -1) {
-		parte, existe := parteNombrada(fila[1])
-		if !existe {
+		partes := partesNombradasEn(fila[1])
+		if len(partes) == 0 {
 			return EvaluacionOptativa{}, ActividadDesconocidaError{Actividad: fila[1]}
 		}
 		porcentaje, err := strconv.ParseFloat(fila[2], 64)
 		if err != nil {
 			return EvaluacionOptativa{}, err
 		}
-		porcentajes[parte] += porcentaje
+		porcentajes[partes[0]] += porcentaje
 	}
 	return newEvaluacionOptativa(porcentajes, condicionesMinimas(ordinaria))
 }
@@ -64,16 +51,6 @@ func evaluacionOrdinaria(guia string) string {
 	_, ordinaria, _ := strings.Cut(strings.ReplaceAll(guia, "&#13;", ""), "Evaluación ordinaria")
 	ordinaria, _, _ = strings.Cut(ordinaria, "Evaluación extraordinaria")
 	return ordinaria
-}
-
-func parteNombrada(actividad string) (TipoEvaluacion, bool) {
-	actividad = strings.ToLower(actividad)
-	for _, p := range partesPorPalabra {
-		if strings.Contains(actividad, p.palabra) {
-			return p.parte, true
-		}
-	}
-	return "", false
 }
 
 func condicionesMinimas(ordinaria string) map[TipoEvaluacion]CondicionMinima {
@@ -112,9 +89,9 @@ func apartadosNombrados(parrafos []string) map[string]TipoEvaluacion {
 	apartados := make(map[string]TipoEvaluacion)
 	for _, texto := range parrafos {
 		nombre := apartado.FindStringSubmatch(texto)
-		parte, existe := parteNombrada(texto)
-		if nombre != nil && existe {
-			apartados[nombre[1]] = parte
+		partes := partesNombradasEn(texto)
+		if nombre != nil && len(partes) > 0 {
+			apartados[nombre[1]] = partes[0]
 		}
 	}
 	return apartados
@@ -133,12 +110,7 @@ func condicionDeLaFrase(frase string) (TipoCondicion, bool) {
 }
 
 func partesDeLaFrase(frase string, apartados map[string]TipoEvaluacion) []TipoEvaluacion {
-	var partes []TipoEvaluacion
-	for _, p := range partesPorPalabra {
-		if strings.Contains(frase, p.palabra) {
-			partes = append(partes, p.parte)
-		}
-	}
+	partes := partesNombradasEn(frase)
 	for _, nombre := range nombreDeApartado.FindAllString(frase, -1) {
 		if parte, existe := apartados[nombre]; existe {
 			partes = append(partes, parte)
