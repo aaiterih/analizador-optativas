@@ -17,11 +17,15 @@ He buscado en la sección "Testing Frameworks" de [awesome-go](https://github.co
 
 En estas pruebas uso el caso de "porcentaje negativo" de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) (Teoría 110 y Prácticas −10). Lo he probado en un directorio aparte con una copia de mi modelo.
 
-Antes de medir el tiempo, lanzo `go test` en la copia de cada opción para ver que funcionan con mi test. En todas compruebo el error con `errors.Is`, porque mi modelo junta varios errores con `errors.Join`:
+Antes de medir el tiempo, lanzo `go test` en la copia de cada opción para comprobar que el test falla si está mal. En todas compruebo el error con `errors.Is`, porque mi modelo junta varios errores con `errors.Join`:
 
 ![go test con cada opción](img/aserciones-go-test.png)
 
 Pasan todas menos Hamcrest, que no compila porque es de antes de Go 1 y usa funciones que ya no existen, como `reflect.Typeof`.
+
+Si cambio el error esperado de −10 a −20, fallan las quince:
+
+![go test con el error esperado cambiado](img/aserciones-fallan.png)
 
 Mido el tiempo con hyperfine de las quince que funcionan:
 
