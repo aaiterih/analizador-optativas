@@ -98,6 +98,8 @@ func TestOptativasDeContinuaConNotaMinima(t *testing.T) {
 		"Sin mínimos en prácticas. Hay que sacar al menos un 4 en teoría":               true,
 		"Es imprescindible aprobar ambas partes (teoría y práctica)":                    true,
 		"Hay que aprobar tanto la parte teórica como la parte práctica":                 true,
+		"Para aprobar, sin contar la asistencia, hay que sacar al menos un 4 en teoría": true,
+		"Sin mínimos en prácticas, pero hay que sacar al menos un 4 en teoría":          true,
 		"Para aprobar la asignatura la teoría vale un 40 %":                             false,
 		"Hay que sacar al menos un 4 en prácticas":                                      false,
 		"Sin mínimos en teoría":                                                         false,

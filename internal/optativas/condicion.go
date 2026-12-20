@@ -7,7 +7,7 @@ import (
 
 var (
 	nombreDeApartado = regexp.MustCompile(`e\d+`)
-	negacion         = regexp.MustCompile(`no se exigen?|sin`)
+	negacion         = regexp.MustCompile(`(no se exigen?|sin) $`)
 )
 
 var formasDeNotaMinima = []*regexp.Regexp{
@@ -40,8 +40,8 @@ func (c CondicionMinima) exigeFueraDeLaContinua() bool {
 
 func pideUnMinimo(frase string) bool {
 	for _, forma := range formasDeNotaMinima {
-		if forma.MatchString(frase) {
-			return !negacion.MatchString(frase)
+		if donde := forma.FindStringIndex(frase); donde != nil && !negacion.MatchString(frase[:donde[0]]) {
+			return true
 		}
 	}
 	return false
