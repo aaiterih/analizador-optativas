@@ -92,6 +92,6 @@ func (e EvaluacionOptativa) seApruebaPorContinua() bool {
 	return e.porcentajeContinua() > umbralEvaluacionContinua
 }
 
-func (e EvaluacionOptativa) exigeNotaMinima() bool {
+func (e EvaluacionOptativa) tieneNotaMinima() bool {
 	return slices.ContainsFunc(e.condiciones, CondicionMinima.exigeFueraDeLaContinua)
 }

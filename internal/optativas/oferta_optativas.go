@@ -62,7 +62,7 @@ func (o OfertaOptativas) OptativasDeContinua(entreLasQueDudo []CodigoAsignatura)
 			deContinua = append(deContinua, OptativaDeContinua{
 				Codigo:        codigo,
 				PesoContinua:  evaluacion.porcentajeContinua(),
-				ConNotaMinima: evaluacion.exigeNotaMinima(),
+				ConNotaMinima: evaluacion.tieneNotaMinima(),
 			})
 		}
 	}

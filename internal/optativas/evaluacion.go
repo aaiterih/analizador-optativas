@@ -15,8 +15,8 @@ const (
 	Participacion TipoEvaluacion = "participacion"
 )
 
-func (t TipoEvaluacion) esContinua() bool {
-	return slices.Contains([]TipoEvaluacion{Practicas, Trabajos, Entregables, Participacion}, t)
+func (tipo TipoEvaluacion) esContinua() bool {
+	return slices.Contains([]TipoEvaluacion{Practicas, Trabajos, Entregables, Participacion}, tipo)
 }
 
 var partesPorPalabra = []struct {
