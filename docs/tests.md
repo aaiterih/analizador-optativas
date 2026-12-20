@@ -69,7 +69,7 @@ No pruebo [gherkingen](https://github.com/hedhyw/gherkingen) porque no lanza los
 
 ### Pruebas
 
-Paso 4 casos de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) a cada marco.
+Paso 4 casos de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) a cada marco, porque el marco agrupa casos y con uno no agruparía nada.
 
 gospecify no compila porque tiene dos paquetes distintos en la misma carpeta:
 
