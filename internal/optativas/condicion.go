@@ -3,7 +3,6 @@ package optativas
 import (
 	"regexp"
 	"slices"
-	"strings"
 )
 
 var (
@@ -12,6 +11,7 @@ var (
 )
 
 var formasDeNotaMinima = []*regexp.Regexp{
+	regexp.MustCompile(`mínimos`),
 	regexp.MustCompile(`al menos,? (un |una )?(\d|la mitad)`),
 	regexp.MustCompile(`(mayor|superior)(es)? o igual(es)? (a|que) \d`),
 	regexp.MustCompile(`igual(es)? o (mayor|superior)(es)? (a|que|de) \d`),
@@ -39,9 +39,6 @@ func (c CondicionMinima) exigeFueraDeLaContinua() bool {
 }
 
 func pideUnMinimo(frase string) bool {
-	if antes, _, hayMinimos := strings.Cut(frase, "mínimos"); hayMinimos {
-		return !negacion.MatchString(antes)
-	}
 	for _, forma := range formasDeNotaMinima {
 		if donde := forma.FindStringIndex(frase); donde != nil {
 			return !negacion.MatchString(frase[:donde[0]])
