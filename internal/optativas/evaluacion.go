@@ -35,7 +35,7 @@ var partesPorPalabra = []struct {
 func partesNombradasEn(texto string) []TipoEvaluacion {
 	var partes []TipoEvaluacion
 	for _, p := range partesPorPalabra {
-		if strings.Contains(texto, p.palabra) && !slices.Contains(partes, p.parte) {
+		if strings.Contains(texto, p.palabra) {
 			partes = append(partes, p.parte)
 		}
 	}
