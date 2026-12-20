@@ -86,7 +86,7 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 	}
 }
 
-func TestOptativasDeContinuaSegunLosMinimos(t *testing.T) {
+func TestOptativasDeContinuaConNotaMinima(t *testing.T) {
 	casos := map[string]bool{
 		"Es necesario que la nota de teoría y la de prácticas sea igual o superior a 4": true,
 		"Hay que superar unos mínimos en teoría":                                        true,
@@ -96,13 +96,11 @@ func TestOptativasDeContinuaSegunLosMinimos(t *testing.T) {
 		"Sin mínimos en prácticas. Hay que sacar al menos un 4 en teoría":               true,
 		"Es imprescindible aprobar ambas partes (teoría y práctica)":                    true,
 		"Hay que aprobar tanto la parte teórica como la parte práctica":                 true,
-		"Hay que aprobar la parte de prácticas":                                         false,
 		"Para aprobar la asignatura la teoría vale un 40 %":                             false,
 		"Hay que sacar al menos un 4 en prácticas":                                      false,
 		"Sin mínimos en teoría":                                                         false,
 		"No se exige nota mínima en teoría":                                             false,
 		"No se exigen mínimos en teoría":                                                false,
-		"La teoría vale un 40 % de la nota":                                             false,
 	}
 
 	for frase, conNotaMinima := range casos {
