@@ -23,6 +23,8 @@ func TestOptativasDeContinua(t *testing.T) {
 		"29611FC": guia(t, "29611FC"),
 		"296113F": guia(t, "296113F"),
 		"296113J": guia(t, "296113J"),
+		"29611DC": guia(t, "29611DC"),
+		"296113S": guia(t, "296113S"),
 		"00000EE": "Evaluación ordinaria<td><p>Teoría</p></td><td><p>30%</p><td><p>Entregable 1</p></td><td><p>30%</p><td><p>Entregable 2</p></td><td><p>20%</p><td><p>Participación</p></td><td><p>20%</p>",
 	})
 	if err != nil {
@@ -33,8 +35,8 @@ func TestOptativasDeContinua(t *testing.T) {
 		esperado        []OptativaDeContinua
 	}{
 		"todas": {
-			[]CodigoAsignatura{"296113F", "296113J", "29611FC", "00000EE"},
-			[]OptativaDeContinua{{"00000EE", 70, false}, {"29611FC", 70, false}, {"296113J", 65, true}},
+			[]CodigoAsignatura{"296113F", "296113J", "29611FC", "29611DC", "296113S", "00000EE"},
+			[]OptativaDeContinua{{"00000EE", 70, false}, {"29611FC", 70, false}, {"296113J", 65, true}, {"296113S", 60, true}, {"29611DC", 60, true}},
 		},
 		"solo las que duda": {
 			[]CodigoAsignatura{"296113F", "296113J"},
