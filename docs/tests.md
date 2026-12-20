@@ -60,20 +60,16 @@ Sin biblioteca, assert, is, be, gocrest y should son las más rápidas y empatan
 Vuelvo a awesome-go, pero ahora busco lo que organiza los tests: agrupar casos con un nombre, escribirlos en estilo BDD o preparar algo antes de cada test:
 
 - Lo que trae Go: [`testing`](https://pkg.go.dev/testing).
-- BDD, donde el test se escribe como una descripción de lo que debe pasar (por ejemplo `Describe`/`It` o `Given`/`When`/`Then`): [Ginkgo](https://github.com/onsi/ginkgo), [goblin](https://github.com/franela/goblin), [gospecify](https://github.com/stesla/gospecify), [testcase](https://github.com/adamluzsi/testcase), [GoConvey](https://github.com/smartystreets/goconvey), [gogiven](https://github.com/corbym/gogiven), [biff](https://github.com/fulldump/biff) y [godog](https://github.com/cucumber/godog).
+- BDD, donde el test se escribe como una descripción de lo que debe pasar (por ejemplo `Describe`/`It` o `Given`/`When`/`Then`): [Ginkgo](https://github.com/onsi/ginkgo), [goblin](https://github.com/franela/goblin), [testcase](https://github.com/adamluzsi/testcase), [GoConvey](https://github.com/smartystreets/goconvey), [gogiven](https://github.com/corbym/gogiven), [biff](https://github.com/fulldump/biff) y [godog](https://github.com/cucumber/godog).
 - Suites, que preparan lo que necesita cada test antes de lanzarlo y lo limpian después: [`suite` de testify](https://github.com/stretchr/testify#suite-package), [gocheck](https://github.com/go-check/check), [gosuite](https://github.com/pavlo/gosuite), [Testo](https://github.com/ozontech/testo) y [axiom](https://github.com/Nikita-Filonov/axiom).
 
-No pruebo [gherkingen](https://github.com/hedhyw/gherkingen) porque no lanza los tests, solo genera código de `testing` a partir de un `.feature`. Tampoco [fixenv](https://github.com/rekby/fixenv), que es una biblioteca de fixtures para usar dentro de los tests de `testing`.
+No pruebo [gherkingen](https://github.com/hedhyw/gherkingen) porque no lanza los tests, solo genera código de `testing` a partir de un `.feature`. Tampoco [fixenv](https://github.com/rekby/fixenv), que es una biblioteca de fixtures para usar dentro de los tests de `testing`, ni [gospecify](https://github.com/stesla/gospecify), que no compila porque es de antes de Go 1 y usa cosas que ya no existen, como `os.Error`.
 
 ### Pruebas
 
 Paso 4 casos de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) a cada marco, porque el marco agrupa casos y con uno no agruparía nada.
 
-gospecify no compila porque tiene dos paquetes distintos en la misma carpeta:
-
-![gospecify no compila](img/gospecify.png)
-
-Después mido con hyperfine el tiempo de los que compilan:
+Mido con hyperfine el tiempo de cada uno:
 
 ![Tiempo de los marcos](img/marcos-tiempo.png)
 
