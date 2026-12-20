@@ -68,7 +68,7 @@ func TestNewOfertaOptativasGuiaInvalida(t *testing.T) {
 		guia     string
 		esperado error
 	}{
-		"actividad desconocida":                    {"Evaluación ordinaria<td><p>Examen oral</p></td><td><p>100%</p>", ActividadDesconocidaError{Actividad: "Examen oral"}},
+		"actividad desconocida":                    {"Evaluación ordinaria<td><p>Examen oral</p></td><td><p>100%</p>", ActividadDesconocidaError{Actividad: "examen oral"}},
 		"porcentaje mal escrito":                   {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>1.2.3%</p>", strconv.ErrSyntax},
 		"condición sobre una parte sin porcentaje": {"Evaluación ordinaria<td><p>Teoría</p></td><td><p>100%</p><p>Hay que sacar al menos un 4 en prácticas.</p>", CondicionSobreParteInexistenteError{Parte: Practicas}},
 	}

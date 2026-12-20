@@ -26,7 +26,7 @@ type evaluacionOrdinaria string
 func newEvaluacionOrdinaria(guia string) evaluacionOrdinaria {
 	_, ordinaria, _ := strings.Cut(strings.ReplaceAll(guia, "&#13;", ""), "Evaluación ordinaria")
 	ordinaria, _, _ = strings.Cut(ordinaria, "Evaluación extraordinaria")
-	return evaluacionOrdinaria(ordinaria)
+	return evaluacionOrdinaria(strings.ToLower(ordinaria))
 }
 
 func (o evaluacionOrdinaria) porcentajes() (map[TipoEvaluacion]float64, error) {
@@ -47,7 +47,7 @@ func (o evaluacionOrdinaria) porcentajes() (map[TipoEvaluacion]float64, error) {
 
 func (o evaluacionOrdinaria) parrafos() []string {
 	var parrafos []string
-	for _, p := range parrafo.FindAllStringSubmatch(strings.ToLower(string(o)), -1) {
+	for _, p := range parrafo.FindAllStringSubmatch(string(o), -1) {
 		parrafos = append(parrafos, p[1])
 	}
 	return parrafos
