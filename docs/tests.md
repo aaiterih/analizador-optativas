@@ -47,7 +47,7 @@ En should sale un aviso de que alguna vuelta salió más lenta, pero aun así em
 
 ### Decisión
 
-Sin biblioteca, assert, is, be, gocrest y should son las más rápidas y empatan, así que cualquiera vale. Elijo no usar ninguna biblioteca.
+Sin biblioteca, assert, is, be, gocrest y should son las más rápidas y empatan, así que cualquiera vale. Elijo no usar ninguna biblioteca. Con el `if` y `t.Errorf`, el test dice solo si falla y qué esperaba.
 
 ## Marco de test
 
