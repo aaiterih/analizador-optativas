@@ -8,26 +8,20 @@ Lo que tarda `go test` en compilar y ejecutar los tests cada vez que los lanzo, 
 
 ### Opciones
 
-He buscado en la sección "Testing Frameworks" de [awesome-go](https://github.com/avelino/awesome-go#testing-frameworks). En esa sección hay herramientas para otros tipos de test, así que como mis tests llaman a funciones del modelo y miran qué devuelven, solo me interesan las bibliotecas que sirven para eso. Las que están pensadas para probar APIs HTTP o JSON, como [baloo](https://github.com/h2non/baloo) o [jsonassert](https://github.com/kinbiko/jsonassert), las dejo fuera. También [go-cmp](https://github.com/google/go-cmp), que tiene una sola aserción, comparar dos valores y decir en qué se diferencian. No la necesito porque mis tests solo miran si sale un error o si un resultado es el esperado. También tengo en cuenta no usar ninguna.
+He buscado en la sección "Testing Frameworks" de [awesome-go](https://github.com/avelino/awesome-go#testing-frameworks). En esa sección hay herramientas para otros tipos de test, así que como mis tests llaman a funciones del modelo y miran qué devuelven, solo me interesan las bibliotecas que sirven para eso. Las que están pensadas para probar APIs HTTP o JSON, como [baloo](https://github.com/h2non/baloo) o [jsonassert](https://github.com/kinbiko/jsonassert), las dejo fuera. También [go-cmp](https://github.com/google/go-cmp), que tiene una sola aserción, comparar dos valores y decir en qué se diferencian. No la necesito porque mis tests solo miran si sale un error o si un resultado es el esperado. Tampoco [Hamcrest](https://github.com/rdrdr/hamcrest), que no compila porque es de antes de Go 1 y usa funciones que ya no existen, como `reflect.Typeof`. También tengo en cuenta no usar ninguna.
 
 - Sin biblioteca.
-- Bibliotecas de aserciones: [testify `assert`](https://github.com/stretchr/testify), [gotest.tools `assert`](https://github.com/gotestyourself/gotest.tools), [is](https://github.com/matryer/is), [be](https://github.com/earthboundkid/be), [go-testdeep](https://github.com/maxatome/go-testdeep), [assert](https://github.com/go-playground/assert), [should](https://github.com/Kairum-Labs/should), [trial](https://github.com/jgroeneveld/trial), [Tt](https://github.com/vcaesar/tt), [testza](https://github.com/MarvinJWendt/testza), [got](https://github.com/ysmood/got), [gomega](https://github.com/onsi/gomega), [gocrest](https://github.com/corbym/gocrest), [go-testpredicate](https://github.com/maargenton/go-testpredicate) y [Hamcrest](https://github.com/rdrdr/hamcrest).
+- Bibliotecas de aserciones: [testify `assert`](https://github.com/stretchr/testify), [gotest.tools `assert`](https://github.com/gotestyourself/gotest.tools), [is](https://github.com/matryer/is), [be](https://github.com/earthboundkid/be), [go-testdeep](https://github.com/maxatome/go-testdeep), [assert](https://github.com/go-playground/assert), [should](https://github.com/Kairum-Labs/should), [trial](https://github.com/jgroeneveld/trial), [Tt](https://github.com/vcaesar/tt), [testza](https://github.com/MarvinJWendt/testza), [got](https://github.com/ysmood/got), [gomega](https://github.com/onsi/gomega), [gocrest](https://github.com/corbym/gocrest) y [go-testpredicate](https://github.com/maargenton/go-testpredicate).
 
 ### Pruebas
 
 En estas pruebas uso el caso de "porcentaje negativo" de [`TestNewEvaluacionOptativaErrores`](../internal/optativas/evaluacion_optativa_test.go) (Teoría 110 y Prácticas −10). Lo he probado en un directorio aparte con una copia de mi modelo.
 
-Antes de medir el tiempo, lanzo `go test` en la copia de cada opción para comprobar que el test falla si está mal. En todas compruebo el error con `errors.Is`, porque mi modelo junta varios errores con `errors.Join`:
-
-![go test con cada opción](img/aserciones-go-test.png)
-
-Pasan todas menos Hamcrest, que no compila porque es de antes de Go 1 y usa funciones que ya no existen, como `reflect.Typeof`.
-
-Si cambio el error esperado de −10 a −20, fallan las quince:
+Antes de medir el tiempo, lanzo `go test` en la copia de cada opción para comprobar que el test falla si está mal. En todas compruebo el error con `errors.Is`, porque mi modelo junta varios errores con `errors.Join`. Si cambio el error esperado de −10 a −20, fallan las quince:
 
 ![go test con el error esperado cambiado](img/aserciones-fallan.png)
 
-Mido el tiempo con hyperfine de las quince que funcionan:
+Mido el tiempo de las quince con hyperfine:
 
 ![Tiempo de cada opción](img/aserciones-tiempo.png)
 
