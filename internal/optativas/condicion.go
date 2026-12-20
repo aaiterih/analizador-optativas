@@ -6,8 +6,8 @@ import (
 )
 
 var (
-	nombreDeApartado = regexp.MustCompile(`\be\d+\b`)
-	negacion         = regexp.MustCompile(`\b(no se exigen?|sin)\b`)
+	nombreDeApartado = regexp.MustCompile(`e\d+`)
+	negacion         = regexp.MustCompile(`no se exigen?|sin`)
 )
 
 var formasDeNotaMinima = []*regexp.Regexp{
@@ -21,9 +21,9 @@ var formasDeNotaMinima = []*regexp.Regexp{
 
 type CondicionMinima []TipoEvaluacion
 
-func newCondicionMinima(frase string, apartados map[string]TipoEvaluacion) (CondicionMinima, bool) {
+func newCondicionMinima(frase string, apartados map[string]TipoEvaluacion) CondicionMinima {
 	if !pideUnMinimo(frase) {
-		return nil, false
+		return nil
 	}
 	partes := partesNombradasEn(frase)
 	for _, nombre := range nombreDeApartado.FindAllString(frase, -1) {
@@ -31,7 +31,7 @@ func newCondicionMinima(frase string, apartados map[string]TipoEvaluacion) (Cond
 			partes = append(partes, parte)
 		}
 	}
-	return partes, len(partes) > 0
+	return partes
 }
 
 func (c CondicionMinima) exigeFueraDeLaContinua() bool {
@@ -40,8 +40,8 @@ func (c CondicionMinima) exigeFueraDeLaContinua() bool {
 
 func pideUnMinimo(frase string) bool {
 	for _, forma := range formasDeNotaMinima {
-		if donde := forma.FindStringIndex(frase); donde != nil {
-			return !negacion.MatchString(frase[:donde[0]])
+		if forma.MatchString(frase) {
+			return !negacion.MatchString(frase)
 		}
 	}
 	return false

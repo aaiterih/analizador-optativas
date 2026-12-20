@@ -10,7 +10,7 @@ import (
 var (
 	filaDePonderacion = regexp.MustCompile(`<td>\s*<p>([^<]+)</p>\s*</td>\s*<td>\s*<p>([\d.]+)%</p>`)
 	parrafo           = regexp.MustCompile(`<(?:p|li)>([^<]*)</(?:p|li)>`)
-	apartado          = regexp.MustCompile(`^(e\d+)\.\s`)
+	apartado          = regexp.MustCompile(`(e\d+)\.\s`)
 )
 
 type ActividadDesconocidaError struct {
@@ -82,7 +82,7 @@ func evaluacionDeLaGuia(guia string) (EvaluacionOptativa, error) {
 	var condiciones []CondicionMinima
 	apartados := ordinaria.apartados()
 	for _, frase := range ordinaria.frases() {
-		if condicion, existe := newCondicionMinima(frase, apartados); existe {
+		if condicion := newCondicionMinima(frase, apartados); len(condicion) > 0 {
 			condiciones = append(condiciones, condicion)
 		}
 	}
