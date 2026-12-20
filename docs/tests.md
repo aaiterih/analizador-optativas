@@ -4,7 +4,7 @@
 
 ### Criterio
 
-Lo que tarda `go test` en compilar y ejecutar los tests cada vez que los lanzo, porque como voy a estar cambiando el código, si tuviera bibliotecas que me lo ejecuten más lento estaría perdiendo el tiempo, así que cuanto menos tiempo tarde mejor. No cuento la descarga de las bibliotecas, porque solo se hace una vez. Lo mido con [hyperfine](https://github.com/sharkdp/hyperfine), lanzando `go test -count=1` 30 veces después de 10 de calentamiento (`--warmup 10 --runs 30`), y si los tiempos de dos se solapan con la desviación, cuento que empatan.
+Lo que tarda `go test` en compilar y ejecutar los tests cada vez que los lanzo, porque voy a estar cambiando el código, así que cuanto menos tiempo tarde mejor. No cuento la descarga de las bibliotecas, porque solo se hace una vez. Lo mido con [hyperfine](https://github.com/sharkdp/hyperfine), lanzando `go test -count=1` 30 veces después de 10 de calentamiento (`--warmup 10 --runs 30`), y si los tiempos de dos se solapan con la desviación, cuento que empatan.
 
 ### Opciones
 
