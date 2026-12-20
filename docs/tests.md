@@ -109,6 +109,4 @@ Busco órdenes que encuentren los tests, los compilen, los lancen y digan cuále
 
 ### Decisión
 
-Solo queda `go test`, así que no hace falta medir nada, pasa los tests sin permisos de escritura. Lo lanzo con `just test`.
-
-![go test sin permiso de escritura](img/runner-solo-lectura.png)
+Solo queda `go test`, así que no hace falta medir nada. Lo lanzo con `just test`.
