@@ -1,13 +1,48 @@
 package optativas
 
-type TipoCondicion string
-
-const (
-	NotaMinima   TipoCondicion = "nota_minima"
-	AprobarParte TipoCondicion = "aprobar_parte"
+import (
+	"regexp"
+	"slices"
 )
 
-type CondicionMinima struct {
-	tipo       TipoCondicion
-	notaMinima *float64
+var (
+	nombreDeApartado = regexp.MustCompile(`e\d+`)
+	negacion         = regexp.MustCompile(`(no se exigen?|sin) $`)
+)
+
+var formasDeNotaMinima = []*regexp.Regexp{
+	regexp.MustCompile(`mínimos`),
+	regexp.MustCompile(`al menos,? (un )?(\d|la mitad)`),
+	regexp.MustCompile(`mayor o igual a \d`),
+	regexp.MustCompile(`igual o superior a \d`),
+	regexp.MustCompile(`mínimo exigido|nota mínima`),
+	regexp.MustCompile(`aprobar (tanto |ambas )?(la )?(parte|teor)`),
+}
+
+type CondicionMinima []TipoEvaluacion
+
+func newCondicionMinima(frase string, apartados map[string]TipoEvaluacion) CondicionMinima {
+	if !pideUnMinimo(frase) {
+		return nil
+	}
+	partes := partesNombradasEn(frase)
+	for _, nombre := range nombreDeApartado.FindAllString(frase, -1) {
+		if parte, existe := apartados[nombre]; existe {
+			partes = append(partes, parte)
+		}
+	}
+	return partes
+}
+
+func (c CondicionMinima) exigeFueraDeLaContinua() bool {
+	return slices.ContainsFunc(c, func(parte TipoEvaluacion) bool { return !parte.esContinua() })
+}
+
+func pideUnMinimo(frase string) bool {
+	for _, forma := range formasDeNotaMinima {
+		if donde := forma.FindStringIndex(frase); donde != nil && !negacion.MatchString(frase[:donde[0]]) {
+			return true
+		}
+	}
+	return false
 }

@@ -1,6 +1,9 @@
 package optativas
 
-import "slices"
+import (
+	"slices"
+	"strings"
+)
 
 type TipoEvaluacion string
 
@@ -12,6 +15,29 @@ const (
 	Participacion TipoEvaluacion = "participacion"
 )
 
-func (t TipoEvaluacion) esContinua() bool {
-	return slices.Contains([]TipoEvaluacion{Practicas, Trabajos, Entregables, Participacion}, t)
+func (tipo TipoEvaluacion) esContinua() bool {
+	return slices.Contains([]TipoEvaluacion{Practicas, Trabajos, Entregables, Participacion}, tipo)
+}
+
+var partesPorPalabra = []struct {
+	palabra string
+	parte   TipoEvaluacion
+}{
+	{"teor", Teoria},
+	{"teór", Teoria},
+	{"práctic", Practicas},
+	{"participación", Participacion},
+	{"seminario", Participacion},
+	{"trabajo", Trabajos},
+	{"entregable", Entregables},
+}
+
+func partesNombradasEn(texto string) []TipoEvaluacion {
+	var partes []TipoEvaluacion
+	for _, p := range partesPorPalabra {
+		if strings.Contains(texto, p.palabra) {
+			partes = append(partes, p.parte)
+		}
+	}
+	return partes
 }
