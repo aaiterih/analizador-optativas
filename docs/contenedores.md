@@ -19,9 +19,9 @@ Tiene que usar la última versión estable de Go con una etiqueta que la siga, s
 Tiene que estar hecha sobre una versión estable del sistema y no sobre una en desarrollo, porque esa cambia cada día y podría dejar de funcionar sin haber cambiado nada del proyecto.
 
 ## Criterio de elección
-Lo que se repite es pasar los tests, porque la imagen se construye una vez y se usa muchas. Por eso elijo por el tiempo que tardan los tests. Lo mido con hyperfine sobre la imagen ya construida.
+Lo que se repite es pasar los tests, porque la imagen se construye una vez y se usa muchas. Por eso elijo por el tiempo que tardan los tests. Lo mido con hyperfine sobre la imagen ya construida. Casi todo ese tiempo está compilando, y no cambia de una imagen a otra porque todas tienen el mismo Go.
 
-Si empatan, porque sus rangos de media ± σ se solapan, me quedo con la que menos ocupa al descargarla, porque en la integración continua se descargará cada vez. Es la columna `CONTENT SIZE` de `docker images`.
+Ese tiempo no cuenta la descarga, y en la integración continua la imagen se descargará cada vez. Por eso, si empatan, porque sus rangos de media ± σ se solapan, me quedo con la que menos ocupa al descargarla. Es la columna `CONTENT SIZE` de `docker images`.
 
 ## Candidatas
 Con imagen que ya trae Go:
