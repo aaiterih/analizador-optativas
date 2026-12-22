@@ -65,7 +65,7 @@ just test
 Para lanzar los tests sin instalar Go ni just:
 
 ```bash
-docker run -u 1001 -t -v `pwd`:/app/test aitorih/analizador-optativas
+docker run -t -v `pwd`:/app/test aitorih/analizador-optativas
 ```
 
 La elección de la imagen base está en [docs/contenedores.md](docs/contenedores.md).
