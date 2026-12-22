@@ -30,7 +30,6 @@ Con imagen que ya trae Go:
 - `golang:alpine`, sobre Alpine 3.25.
 - `webhippie/golang:latest`, sobre Alpine 3.25.
 - `bitnami/golang:latest`, sobre Photon OS.
-- `alpinelinux/golang:latest`, sobre Alpine edge. No pasa la aceptación porque edge es la versión en desarrollo de Alpine.
 
 De sistema operativo, en las que instalo Go y just:
 
