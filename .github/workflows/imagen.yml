@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - Dockerfile
+      - go.mod
+      - justfile
       - README.md
       - .github/workflows/imagen.yml
   schedule:
