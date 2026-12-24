@@ -1,14 +1,14 @@
 # Imagen para pasar los tests
 
 ## Criterio de búsqueda
-Para las imágenes que ya traen Go uso `docker search golang`. Solo me sirven las que tienen la etiqueta `latest` actualizada desde el 8 de diciembre de 2026, el día que salió Go 1.27.5. Las demás pueden traer un Go anterior.
+Las imágenes las busco en Docker Hub. Para las que ya traen Go uso `docker search golang`. Solo me sirven las que tienen la etiqueta `latest` actualizada desde el 8 de diciembre de 2026, el día que salió Go 1.27.5. Las demás pueden traer un Go anterior.
 
 `amd64/golang`, `arm64v8/golang` y las demás de ese tipo son la imagen oficial `golang` para cada arquitectura. En mi ordenador `amd64/golang` es la misma imagen que `golang`, así que no la pruebo aparte. De `golang` pruebo también su variante `alpine`, que sigue a la última versión de Go igual que `latest`.
 
 Además pruebo a instalar yo Go y just en imágenes de sistema operativo. Uso Debian, Alpine y Photon, que son los sistemas de las imágenes de Go que he encontrado. Así comparo instalarlo yo con usar una imagen que ya lo trae.
 
 ## Criterio de aceptación
-La imagen tiene que pasar los tests con la orden con la que se va a probar:
+La imagen tiene que ser oficial de Docker o llevar más de un año publicada en Docker Hub, para no usar la de alguien que se acaba de crear la cuenta. También tiene que pasar los tests con la orden con la que se va a probar:
 
     docker run -u 1001 -t -v `pwd`:/app/test aitorih/analizador-optativas
 
