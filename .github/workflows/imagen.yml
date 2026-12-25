@@ -30,3 +30,4 @@ jobs:
           username: aitorih
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: aitorih/analizador-optativas
+          enable-url-completion: true
