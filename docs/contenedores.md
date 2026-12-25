@@ -12,41 +12,35 @@ La imagen tiene que ser oficial de Docker o llevar más de un año publicada en 
 
     docker run -u 1001 -t -v `pwd`:/app/test aitorih/analizador-optativas
 
-Esa orden monta el repositorio en `/app/test` sin permiso de escritura y lanza la imagen con un usuario que no es el suyo. Así que la imagen no puede escribir nada en ese directorio.
+Esa orden monta el repositorio en `/app/test` y lanza la imagen con un usuario que no es el suyo y que puede no tener permiso para escribir ahí. Así que los tests tienen que pasar sin escribir nada en ese directorio.
 
-Tiene que usar la última versión estable de Go con una etiqueta que la siga, sin fijar ningún número. Así los tests comprueban el proyecto con la versión de Go que se publica.
+Tiene que usar la última versión estable de Go sin fijar ningún número. Así los tests comprueban el proyecto con la versión de Go que se publica.
 
-Tiene que estar hecha sobre una versión estable del sistema y no sobre una en desarrollo, porque esa cambia cada día y podría dejar de funcionar sin haber cambiado nada del proyecto.
+Tiene que estar hecha sobre una versión estable del sistema y no sobre una en desarrollo, porque esa cambia a menudo y podría dejar de funcionar sin haber cambiado nada del proyecto.
 
 ## Criterio de elección
-Lo que se repite es pasar los tests, porque la imagen se construye una vez y se usa muchas. Por eso elijo por el tiempo que tardan los tests. Lo mido con hyperfine sobre la imagen ya construida. Casi todo ese tiempo está compilando, y no debería cambiar de una imagen a otra porque todas tienen el mismo Go.
+Lo que se repite es pasar los tests, porque la imagen se construye pocas veces y se usa muchas. Por eso elijo por el tiempo que tardan los tests. Lo mido con hyperfine sobre la imagen ya construida. Casi todo ese tiempo está compilando, y no debería cambiar de una imagen a otra porque todas tienen el mismo Go.
 
 Ese tiempo no cuenta la descarga, y en la integración continua la imagen se descargará cada vez. Por eso, si empatan, porque sus rangos de media ± σ se solapan, me quedo con la que menos ocupa al descargarla. Es la columna `CONTENT SIZE` de `docker images`.
 
 ## Candidatas
+Cada una enlaza a su página de Docker Hub y al commit con su `Dockerfile`.
+
 Con imagen que ya trae Go:
 
-- [`golang:latest`](https://hub.docker.com/_/golang), sobre Debian 13.
-- [`golang:alpine`](https://hub.docker.com/_/golang), sobre Alpine 3.25.
-- [`webhippie/golang:latest`](https://hub.docker.com/r/webhippie/golang), sobre Alpine 3.25.
-- [`bitnami/golang:latest`](https://hub.docker.com/r/bitnami/golang), sobre Photon OS.
+- [`golang:latest`](https://hub.docker.com/_/golang), sobre Debian 13. Commit [ee5fcb6](https://github.com/aaiterih/analizador-optativas/commit/ee5fcb6).
+- [`golang:alpine`](https://hub.docker.com/_/golang), sobre Alpine 3.25. Commit [3fc271f](https://github.com/aaiterih/analizador-optativas/commit/3fc271f).
+- [`webhippie/golang:latest`](https://hub.docker.com/r/webhippie/golang), sobre Alpine 3.25. Commit [d8db910](https://github.com/aaiterih/analizador-optativas/commit/d8db910).
+- [`bitnami/golang:latest`](https://hub.docker.com/r/bitnami/golang), sobre Photon OS. Commit [7adf510](https://github.com/aaiterih/analizador-optativas/commit/7adf510).
 
 De sistema operativo, en las que instalo Go y just:
 
-- [`debian:latest`](https://hub.docker.com/_/debian)
-- [`alpine:latest`](https://hub.docker.com/_/alpine)
-- [`photon:latest`](https://hub.docker.com/_/photon)
+- [`debian:latest`](https://hub.docker.com/_/debian). Commit [6d29547](https://github.com/aaiterih/analizador-optativas/commit/6d29547).
+- [`alpine:latest`](https://hub.docker.com/_/alpine). Commit [398b8e1](https://github.com/aaiterih/analizador-optativas/commit/398b8e1).
+- [`photon:latest`](https://hub.docker.com/_/photon). Commit [d717b46](https://github.com/aaiterih/analizador-optativas/commit/d717b46).
 
 ## Pruebas
-Estos son los commits con el `Dockerfile` de cada candidata. Con todos pasan los tests con la orden del criterio de aceptación:
-
-- `golang:alpine` ([3fc271f](https://github.com/aaiterih/analizador-optativas/commit/3fc271f))
-- `golang:latest` ([ee5fcb6](https://github.com/aaiterih/analizador-optativas/commit/ee5fcb6))
-- `webhippie/golang:latest` ([d8db910](https://github.com/aaiterih/analizador-optativas/commit/d8db910))
-- `bitnami/golang:latest` ([7adf510](https://github.com/aaiterih/analizador-optativas/commit/7adf510))
-- `debian:latest` ([6d29547](https://github.com/aaiterih/analizador-optativas/commit/6d29547))
-- `alpine:latest` ([398b8e1](https://github.com/aaiterih/analizador-optativas/commit/398b8e1))
-- `photon:latest` ([d717b46](https://github.com/aaiterih/analizador-optativas/commit/d717b46))
+Con todas pasan los tests con la orden del criterio de aceptación.
 
 En `debian` y `photon` el Go de su gestor de paquetes no es el último, así que lo bajo de go.dev. En `alpine` ahora sí lo es, pero cada versión de Alpine se queda con su Go y la 3.23 sigue en Go 1.25, así que también lo bajo de go.dev. En `bitnami/golang` y `photon` just no está en su gestor de paquetes, así que lo bajo con su instalador.
 
