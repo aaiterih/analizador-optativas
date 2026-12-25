@@ -26,16 +26,16 @@ Ese tiempo no cuenta la descarga, y en la integración continua la imagen se des
 ## Candidatas
 Con imagen que ya trae Go:
 
-- `golang:latest`, sobre Debian 13.
-- `golang:alpine`, sobre Alpine 3.25.
-- `webhippie/golang:latest`, sobre Alpine 3.25.
-- `bitnami/golang:latest`, sobre Photon OS.
+- [`golang:latest`](https://hub.docker.com/_/golang), sobre Debian 13.
+- [`golang:alpine`](https://hub.docker.com/_/golang), sobre Alpine 3.25.
+- [`webhippie/golang:latest`](https://hub.docker.com/r/webhippie/golang), sobre Alpine 3.25.
+- [`bitnami/golang:latest`](https://hub.docker.com/r/bitnami/golang), sobre Photon OS.
 
 De sistema operativo, en las que instalo Go y just:
 
-- `debian:latest`
-- `alpine:latest`
-- `photon:latest`
+- [`debian:latest`](https://hub.docker.com/_/debian)
+- [`alpine:latest`](https://hub.docker.com/_/alpine)
+- [`photon:latest`](https://hub.docker.com/_/photon)
 
 ## Pruebas
 Estos son los commits con el `Dockerfile` de cada candidata. Con todos pasan los tests con la orden del criterio de aceptación:
