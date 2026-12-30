@@ -1,21 +1,16 @@
-FROM alpine:latest
+FROM debian:stable-slim
 
-RUN apk add --no-cache just \
-    && adduser -D pruebas \
-    && mkdir /opt/go \
-    && chown pruebas /opt/go
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends just curl ca-certificates \
+    && curl -sSfL "https://go.dev/dl/$(curl -sSf 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
+    | tar -xz -C /usr/local \
+    && apt-get purge -y --autoremove curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd pruebas
 
 USER pruebas
 
-RUN wget -qO- "https://go.dev/dl/$(wget -qO- 'https://go.dev/VERSION?m=text' | head -n 1).linux-amd64.tar.gz" \
-    | tar -xz -C /opt/go --strip-components=1
-
-ENV PATH=/opt/go/bin:$PATH GOCACHE=/tmp/cache GOMODCACHE=/home/pruebas/go/pkg/mod
-
-COPY --chown=pruebas go.mod justfile /home/pruebas/
-
-RUN just --justfile /home/pruebas/justfile install \
-    && rm /home/pruebas/go.mod /home/pruebas/justfile
+ENV PATH=/usr/local/go/bin:$PATH GOCACHE=/tmp/cache
 
 WORKDIR /app/test
 
