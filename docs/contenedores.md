@@ -6,7 +6,7 @@ Las imágenes las busco en Docker Hub. Para las que ya traen Go uso `docker sear
 Además pruebo a instalar yo Go y just en una imagen que solo trae el sistema operativo, para compararlo con usar una que ya trae Go. Uso Debian, Alpine y Photon, porque son sistemas que usan las imágenes de Go que he encontrado y tienen imagen oficial de Docker.
 
 ## Criterio de aceptación
-La imagen tiene que ser oficial de Docker o llevar más de un año publicada en Docker Hub, para no usar la de alguien que se acaba de crear la cuenta. También tiene que pasar los tests con la orden con la que se va a probar:
+La imagen tiene que pasar los tests con la orden con la que se va a probar:
 
     docker run -u 1001 -t -v `pwd`:/app/test aitorih/analizador-optativas
 
