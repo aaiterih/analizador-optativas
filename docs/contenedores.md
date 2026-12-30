@@ -3,8 +3,6 @@
 ## Criterio de búsqueda
 Las imágenes las busco en Docker Hub. Para las que ya traen Go uso `docker search golang`, y además busco `go` entre las que Docker Hub marca como de código abierto, que son de proyectos que patrocina Docker. Solo me sirven las que tienen la etiqueta `latest` actualizada desde el 8 de diciembre de 2026, el día que salió Go 1.27.5. Las demás pueden traer un Go anterior.
 
-`amd64/golang`, `arm64v8/golang` y las demás de ese tipo son la imagen oficial `golang` para cada arquitectura. En mi ordenador `amd64/golang` es la misma imagen que `golang`, así que no la pruebo aparte. De `golang` pruebo también su variante `alpine`, que sigue a la última versión de Go igual que `latest`.
-
 Además pruebo a instalar yo Go y just en una imagen que solo trae el sistema operativo, para compararlo con usar una que ya trae Go. Uso Debian, Alpine y Photon, porque son sistemas que usan las imágenes de Go que he encontrado y tienen imagen oficial de Docker.
 
 ## Criterio de aceptación
