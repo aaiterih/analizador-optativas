@@ -1,0 +1,63 @@
+name: Tiempo de descargar cada imagen y pasar los tests
+
+on:
+  push:
+    branches:
+      - tiempo-total
+
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - imagen: golang-alpine
+            commit: 3fc271f0adcc91bc6df9958d9b46c150e16f4f4d
+          - imagen: golang-latest
+            commit: ee5fcb69f3cbf82064f13167cba66ab63c3c411c
+          - imagen: webhippie
+            commit: d8db91074bcf48dedebd38ea965928fb7b0443ed
+          - imagen: bitnami
+            commit: 7adf5104fc1bff8a2d627bf6c8be562bdbefddb1
+          - imagen: openeuler
+            commit: 531de5bee285efec936f2526e36db06d4baa0792
+          - imagen: debian
+            commit: 6d2954760285d14d483abbee7802b303c9a248de
+          - imagen: debian-slim
+            commit: 388202937a5434d0871a4e4a6228edf163683f55
+          - imagen: alpine
+            commit: 398b8e1bd234cbff4023600a1353ce1046bc9f28
+          - imagen: photon
+            commit: d717b461f9f643fb3e35dd939d390d4150f82af4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.commit }}
+      - uses: docker/login-action@v4
+        with:
+          username: aitorih
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: aitorih/analizador-optativas:prueba-${{ matrix.imagen }}
+
+  cronometrar:
+    needs: subir
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          username: aitorih
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - run: sudo apt-get update && sudo apt-get install -y hyperfine
+      - name: Descargar cada imagen y pasar los tests
+        run: |
+          ordenes=()
+          for i in golang-alpine golang-latest webhippie bitnami openeuler debian debian-slim alpine photon; do
+            ordenes+=(-n "$i" "docker run --rm -u 1001 -v $PWD:/app/test:ro aitorih/analizador-optativas:prueba-$i")
+          done
+          hyperfine -N --runs 10 --prepare 'docker system prune -af' --export-markdown tiempos.md "${ordenes[@]}"
+          cat tiempos.md >> "$GITHUB_STEP_SUMMARY"
