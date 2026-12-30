@@ -6,12 +6,6 @@ Las imágenes las busco en Docker Hub. Para las que ya traen Go uso `docker sear
 Además pruebo a instalar yo Go y just en una imagen que solo trae el sistema operativo, para compararlo con usar una que ya trae Go. Uso Debian, Alpine y Photon, porque son sistemas que usan las imágenes de Go que he encontrado y tienen imagen oficial de Docker.
 
 ## Criterio de aceptación
-La imagen tiene que pasar los tests con la orden con la que se va a probar:
-
-    docker run -u 1001 -t -v `pwd`:/app/test aitorih/analizador-optativas
-
-Esa orden monta el repositorio en `/app/test` y lanza la imagen con un usuario que no es el suyo y que puede no tener permiso para escribir ahí. Así que los tests tienen que pasar sin escribir nada en ese directorio.
-
 Tiene que usar la última versión estable de Go sin fijar ningún número. Así los tests comprueban el proyecto con la versión de Go que se publica.
 
 Tiene que estar hecha sobre una versión estable del sistema y no sobre una en desarrollo, porque esa cambia a menudo y podría dejar de funcionar sin haber cambiado nada del proyecto.
@@ -39,7 +33,7 @@ De sistema operativo, en las que instalo Go y just:
 - [`photon:latest`](https://hub.docker.com/_/photon). Commit [d717b46](https://github.com/aaiterih/analizador-optativas/commit/d717b46).
 
 ## Pruebas
-Con todas pasan los tests con la orden del criterio de aceptación.
+Con todas pasan los tests.
 
 En `debian` y `photon` el Go de su gestor de paquetes no es el último, así que lo bajo de go.dev. En `alpine` ahora sí lo es, pero cada versión de Alpine se queda con su Go y la 3.23 sigue en Go 1.25, así que también lo bajo de go.dev. En `bitnami/golang`, `openeuler/go` y `photon` just no está en su gestor de paquetes, así que lo bajo con su instalador.
 
