@@ -11,9 +11,9 @@ Tiene que usar la última versión estable de Go sin fijar ningún número. Así
 Tiene que estar hecha sobre una versión estable del sistema y no sobre una en desarrollo, porque esa cambia a menudo y podría dejar de funcionar sin haber cambiado nada del proyecto.
 
 ## Criterio de elección
-Lo que se repite es pasar los tests, porque la imagen se construye pocas veces y se usa muchas. Por eso elijo por el tiempo que tardan los tests. Lo mido con hyperfine sobre la imagen ya construida. Casi todo ese tiempo está compilando con el mismo Go, así que lo mido para ver si alguna imagen lo hace más lento.
+Elijo la imagen que menos tarda de media en total, contando lo que tarda en descargarse y en pasar los tests. En la integración continua cada vez se usa una máquina nueva, así que siempre hay que descargarla.
 
-Ese tiempo no cuenta la descarga, y en la integración continua la imagen se descargará cada vez. Por eso, si empatan, porque sus rangos de media ± σ se solapan, me quedo con la que menos ocupa al descargarla. Es la columna `CONTENT SIZE` de `docker images`.
+Lo mido en GitHub Actions, que es donde se va a usar. Uso hyperfine y borro las imágenes antes de cada medida, para que las tenga que descargar otra vez.
 
 ## Candidatas
 Cada una enlaza a su página de Docker Hub y al commit con su `Dockerfile`.
@@ -39,33 +39,19 @@ Con todas pasan los tests.
 En `debian` y `photon` el Go de su gestor de paquetes no es el último, así que lo bajo de go.dev. En `alpine` ahora sí lo es, pero cada versión de Alpine se queda con su Go y la 3.23 sigue en Go 1.25, así que también lo bajo de go.dev. En `bitnami/golang`, `openeuler/go` y `photon` just no está en su gestor de paquetes, así que lo bajo con su instalador.
 
 ## Mediciones
-Lanzo cada imagen con hyperfine, 3 veces para calentar y 30 para medir. Uso la orden del guion con tres cambios iguales para todas. Quito `-t`, que da un terminal al contenedor y solo cambia cómo se ve la salida, porque hyperfine no la enseña. Añado `--rm` para borrar cada contenedor al acabar y `:ro` para que el directorio sea de solo lectura.
+Las he medido todas en la misma máquina, 10 veces cada una, con [este workflow](https://github.com/aaiterih/analizador-optativas/commit/1d17a9c). Los tiempos salen de [esta ejecución](https://github.com/aaiterih/analizador-optativas/actions/runs/52756681659):
 
-![Tiempo de pasar los tests con cada imagen](img/contenedores-tiempo.png)
+![Tiempo de descargar cada imagen y pasar los tests](img/contenedores-tiempo.png)
 
-- `openeuler/go`: 5,880 s ± 0,090 s
-- `debian:latest`: 5,903 s ± 0,071 s
-- `photon:latest`: 5,904 s ± 0,124 s
-- `webhippie/golang`: 5,959 s ± 0,177 s
-- `golang:alpine`: 6,035 s ± 0,205 s
-- `alpine:latest`: 6,104 s ± 0,438 s
-- `bitnami/golang`: 6,111 s ± 0,396 s
-- `golang:latest`: 6,241 s ± 0,477 s
-
-Todas empatan con `openeuler/go`, que es la más rápida. En `bitnami/golang` y `alpine:latest` alguna vez los tests tardaron bastante más de lo normal, y hyperfine avisa de ello.
+- `alpine:latest`: 13,063 s ± 0,667 s
+- `photon:latest`: 13,652 s ± 0,564 s
+- `debian:stable-slim`: 13,775 s ± 0,744 s
+- `golang:alpine`: 14,060 s ± 1,131 s
+- `debian:latest`: 14,777 s ± 0,565 s
+- `bitnami/golang`: 18,619 s ± 0,449 s
+- `webhippie/golang`: 19,246 s ± 0,431 s
+- `openeuler/go`: 19,968 s ± 1,422 s
+- `golang:latest`: 20,898 s ± 0,432 s
 
 ## Elección
-Como empatan todas, miro cuánto ocupa al descargarla cada imagen ya construida:
-
-![Tamaño de cada imagen](img/contenedores-tamano.png)
-
-- `alpine:latest`: 76,9 MB
-- `golang:alpine`: 77,1 MB
-- `photon:latest`: 107 MB
-- `debian:latest`: 124 MB
-- `bitnami/golang`: 255 MB
-- `webhippie/golang`: 261 MB
-- `openeuler/go`: 289 MB
-- `golang:latest`: 319 MB
-
-Me quedo con `alpine:latest`, con 76,9 MB. La siguiente es `golang:alpine`, con 77,1 MB.
+Me quedo con `alpine:latest`, que es la que menos tarda de media. `photon:latest`, `debian:stable-slim` y `golang:alpine` están muy cerca, porque sus rangos se solapan con el de Alpine, pero ninguna la mejora.
