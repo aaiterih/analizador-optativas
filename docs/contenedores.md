@@ -29,6 +29,7 @@ Con imagen que ya trae Go:
 De sistema operativo, en las que instalo Go y just:
 
 - [`debian:latest`](https://hub.docker.com/_/debian). Commit [6d29547](https://github.com/aaiterih/analizador-optativas/commit/6d29547).
+- [`debian:stable-slim`](https://hub.docker.com/_/debian). Commit [3882029](https://github.com/aaiterih/analizador-optativas/commit/3882029).
 - [`alpine:latest`](https://hub.docker.com/_/alpine). Commit [398b8e1](https://github.com/aaiterih/analizador-optativas/commit/398b8e1).
 - [`photon:latest`](https://hub.docker.com/_/photon). Commit [d717b46](https://github.com/aaiterih/analizador-optativas/commit/d717b46).
 
