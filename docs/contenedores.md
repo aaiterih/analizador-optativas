@@ -68,5 +68,3 @@ Como empatan todas, miro cuánto ocupa al descargarla cada imagen ya construida:
 - `golang:latest`: 319 MB
 
 Me quedo con `alpine:latest`, con 76,9 MB. La siguiente es `golang:alpine`, con 77,1 MB.
-
-En el `Dockerfile` final bajo Go con el usuario sin privilegios y no como root. Ocupa lo mismo, 76,9 MB.
