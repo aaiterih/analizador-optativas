@@ -36,7 +36,7 @@ De sistema operativo, en las que instalo Go y just:
 ## Pruebas
 Con todas pasan los tests.
 
-En `debian` y `photon` el Go de su gestor de paquetes no es el último, así que lo bajo de go.dev. En `alpine` ahora sí lo es, pero cada versión de Alpine se queda con su Go y la 3.23 sigue en Go 1.25, así que también lo bajo de go.dev. En `bitnami/golang`, `openeuler/go` y `photon` just no está en su gestor de paquetes, así que lo bajo con su instalador.
+En las de sistema operativo bajo Go de go.dev, para tener siempre la última versión. just lo instalo con el gestor de paquetes, menos en `bitnami/golang`, `openeuler/go` y `photon`, que no lo tienen y lo bajo con su instalador.
 
 ## Mediciones
 Las he medido todas en la misma máquina, 10 veces cada una, con [este workflow](https://github.com/aaiterih/analizador-optativas/commit/1d17a9c). Los tiempos salen de [esta ejecución](https://github.com/aaiterih/analizador-optativas/actions/runs/52756681659):
