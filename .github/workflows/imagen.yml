@@ -8,8 +8,6 @@ on:
       - justfile
       - README.md
       - .github/workflows/imagen.yml
-  schedule:
-    - cron: "0 6 * * 1"
 
 jobs:
   publicar:
