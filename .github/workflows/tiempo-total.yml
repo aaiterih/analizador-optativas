@@ -28,7 +28,7 @@ jobs:
           - imagen: alpine
             commit: 398b8e1bd234cbff4023600a1353ce1046bc9f28
           - imagen: photon
-            commit: d717b461f9f643fb3e35dd939d390d4150f82af4
+            commit: 656dab3b3a99c5f1f27a00066f24fa982cfc8d02
     steps:
       - uses: actions/checkout@v7
         with:
