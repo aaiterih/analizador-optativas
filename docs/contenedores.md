@@ -34,8 +34,6 @@ De sistema operativo, en las que instalo Go y just:
 - [`photon:latest`](https://hub.docker.com/_/photon). Commit [d717b46](https://github.com/aaiterih/analizador-optativas/commit/d717b46).
 
 ## Pruebas
-Con todas pasan los tests.
-
 En las de sistema operativo bajo Go de go.dev, para tener siempre la última versión. just lo instalo con el gestor de paquetes, menos en `bitnami/golang`, `openeuler/go` y `photon`, que no lo tienen y lo bajo con su instalador.
 
 ## Mediciones
