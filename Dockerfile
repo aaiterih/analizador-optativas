@@ -14,6 +14,13 @@ RUN curl -sSf https://just.systems/install.sh | bash -s -- --to /opt/pruebas/bin
 
 ENV PATH=/opt/pruebas/bin:$PATH GOCACHE=/tmp/cache
 
+ENV GOMODCACHE=/opt/pruebas/mod
+
+COPY --chown=nobody go.mod go.sum justfile /opt/pruebas/proyecto/
+
+RUN just --justfile /opt/pruebas/proyecto/justfile install \
+    && rm -r /opt/pruebas/proyecto
+
 WORKDIR /app/test
 
 ENTRYPOINT ["just", "test"]
