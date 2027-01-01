@@ -31,25 +31,25 @@ De sistema operativo, en las que instalo Go y just:
 - [`debian:latest`](https://hub.docker.com/_/debian). Commit [6d29547](https://github.com/aaiterih/analizador-optativas/commit/6d29547).
 - [`debian:stable-slim`](https://hub.docker.com/_/debian). Commit [3882029](https://github.com/aaiterih/analizador-optativas/commit/3882029).
 - [`alpine:latest`](https://hub.docker.com/_/alpine). Commit [398b8e1](https://github.com/aaiterih/analizador-optativas/commit/398b8e1).
-- [`photon:latest`](https://hub.docker.com/_/photon). Commit [d717b46](https://github.com/aaiterih/analizador-optativas/commit/d717b46).
+- [`photon:latest`](https://hub.docker.com/_/photon). Commit [656dab3](https://github.com/aaiterih/analizador-optativas/commit/656dab3).
 
 ## Pruebas
 En las de sistema operativo bajo Go de go.dev, para tener siempre la última versión. just lo instalo con el gestor de paquetes, menos en `bitnami/golang`, `openeuler/go` y `photon`, que no lo tienen y lo bajo con su instalador. No uso el instalador en todas porque necesita `bash` y `curl`, y Alpine no los trae.
 
 ## Mediciones
-Las he medido todas en la misma máquina, 10 veces cada una, con [este workflow](https://github.com/aaiterih/analizador-optativas/commit/1d17a9c). Los tiempos salen de [esta ejecución](https://github.com/aaiterih/analizador-optativas/actions/runs/52756681659):
+Las he medido todas en la misma máquina, 10 veces cada una, con [este workflow](https://github.com/aaiterih/analizador-optativas/commit/95ed1e9). Los tiempos salen de [esta ejecución](https://github.com/aaiterih/analizador-optativas/actions/runs/53146895997):
 
 ![Tiempo de descargar cada imagen y pasar los tests](img/contenedores-tiempo.png)
 
-- `alpine:latest`: 13,063 s ± 0,667 s
-- `photon:latest`: 13,652 s ± 0,564 s
-- `debian:stable-slim`: 13,775 s ± 0,744 s
-- `golang:alpine`: 14,060 s ± 1,131 s
-- `debian:latest`: 14,777 s ± 0,565 s
-- `bitnami/golang`: 18,619 s ± 0,449 s
-- `webhippie/golang`: 19,246 s ± 0,431 s
-- `openeuler/go`: 19,968 s ± 1,422 s
-- `golang:latest`: 20,898 s ± 0,432 s
+- `alpine:latest`: 10,921 s ± 0,383 s
+- `photon:latest`: 11,146 s ± 0,222 s
+- `golang:alpine`: 11,683 s ± 1,183 s
+- `debian:stable-slim`: 11,705 s ± 0,417 s
+- `debian:latest`: 12,337 s ± 0,170 s
+- `bitnami/golang`: 16,818 s ± 0,161 s
+- `webhippie/golang`: 17,023 s ± 0,318 s
+- `openeuler/go`: 17,399 s ± 0,889 s
+- `golang:latest`: 18,155 s ± 0,423 s
 
 ## Elección
 Me quedo con `alpine:latest`, que es la que menos tarda de media. `photon:latest`, `debian:stable-slim` y `golang:alpine` están muy cerca, porque sus rangos se solapan con el de Alpine, pero ninguna la mejora.
