@@ -5,6 +5,7 @@ on:
     paths:
       - Dockerfile
       - go.mod
+      - go.sum
       - justfile
       - README.md
       - .github/workflows/imagen.yml
