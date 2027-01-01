@@ -13,6 +13,8 @@ El sistema operativo de la imagen tiene que ser una versión estable y no una en
 ## Criterio de elección
 Elijo la imagen que menos tarda de media en total, contando lo que tarda en descargarse y en pasar los tests. En la integración continua cada vez se usa una máquina nueva, así que siempre hay que descargarla.
 
+Si los tiempos de varias se solapan con los de la más rápida, cuento que empatan. Elijo la que menos descargas tiene en Docker Hub, para probar una distinta de las que usa casi todo el mundo.
+
 Lo mido en GitHub Actions, que es donde se va a usar. Uso hyperfine y borro las imágenes antes de cada medida, para que las tenga que descargar otra vez.
 
 ## Candidatas
@@ -52,4 +54,4 @@ Las he medido todas en la misma máquina, 10 veces cada una, con [este workflow]
 - `golang:latest`: 18,155 s ± 0,423 s
 
 ## Elección
-Me quedo con `alpine:latest`, que es la que menos tarda de media. `photon:latest`, `debian:stable-slim` y `golang:alpine` están muy cerca, porque sus rangos se solapan con el de Alpine, pero ninguna la mejora.
+`alpine:latest`, `photon:latest`, `golang:alpine` y `debian:stable-slim` empatan, porque sus tiempos se solapan. Me quedo con `photon:latest`, que tiene unos 19 millones de descargas en Docker Hub. Las otras pasan de los 1.000 millones.
