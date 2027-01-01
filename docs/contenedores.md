@@ -8,7 +8,7 @@ Además pruebo a instalar yo Go y just en una imagen que solo trae el sistema op
 ## Criterio de aceptación
 Tiene que usar la última versión estable de Go sin fijar ningún número. Así los tests comprueban el proyecto con la versión de Go que se publica.
 
-Tiene que estar hecha sobre una versión estable del sistema y no sobre una en desarrollo, porque esa cambia a menudo y podría dejar de funcionar sin haber cambiado nada del proyecto.
+El sistema operativo de la imagen tiene que ser una versión estable y no una en desarrollo, porque esa cambia a menudo y podría dejar de funcionar sin haber cambiado nada del proyecto.
 
 ## Criterio de elección
 Elijo la imagen que menos tarda de media en total, contando lo que tarda en descargarse y en pasar los tests. En la integración continua cada vez se usa una máquina nueva, así que siempre hay que descargarla.
